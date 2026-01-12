@@ -105,9 +105,9 @@ export default function CatForm() {
                 name="age"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Age (years)</FormLabel>
+                    <FormLabel>Age (months)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="2" className="h-12 rounded-xl bg-neutral-50 border-transparent focus:bg-white focus:border-primary/50 text-lg" {...field} />
+                      <Input type="number" placeholder="24" className="h-12 rounded-xl bg-neutral-50 border-transparent focus:bg-white focus:border-primary/50 text-lg" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
