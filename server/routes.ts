@@ -208,7 +208,7 @@ export async function registerRoutes(
     const seedSession = "seed-session-" + Math.random().toString(36).substring(7);
     const cat = await storage.createCat({
       name: "Luna",
-      age: 2,
+      age: 24, // 2 years
       weight: "4.5",
       breed: "Tabby",
       sessionId: seedSession,
