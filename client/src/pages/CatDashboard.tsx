@@ -115,7 +115,7 @@ export default function CatDashboard() {
           
           <h1 className="text-3xl font-display font-black text-foreground mb-1">{cat.name}</h1>
           <p className="text-sm font-medium text-muted-foreground mb-6">
-            {cat.breed || "Cat"} • {cat.age} years old
+            {cat.breed || "Cat"} • {cat.age} months old
           </p>
 
           <div className="grid grid-cols-2 gap-4 w-full max-w-xs">
