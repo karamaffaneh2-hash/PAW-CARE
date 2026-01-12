@@ -6,7 +6,7 @@ export const cats = pgTable("cats", {
   id: serial("id").primaryKey(),
   sessionId: text("session_id").notNull(),
   name: text("name").notNull(),
-  age: integer("age").notNull(),
+  age: integer("age").notNull().default(0), // Total months
   weight: text("weight").notNull(), // Storing as text to allow flexible input, parsed as float for calc
   breed: text("breed"),
   image: text("image"),
