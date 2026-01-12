@@ -102,6 +102,27 @@ export const api = {
       },
     }
   },
+  ai: {
+    chat: {
+      method: 'POST' as const,
+      path: '/api/ai/chat',
+      input: z.object({
+        message: z.string(),
+        catContext: z.object({
+          name: z.string().optional(),
+          age: z.number().optional(),
+          weight: z.string().optional(),
+          breed: z.string().optional(),
+        }).optional(),
+      }),
+      responses: {
+        200: z.object({
+          reply: z.string(),
+        }),
+        400: errorSchemas.validation,
+      },
+    },
+  },
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {

@@ -26,6 +26,8 @@ export const reminders = pgTable("reminders", {
 export const insertCatSchema = createInsertSchema(cats).omit({ id: true });
 export const insertReminderSchema = createInsertSchema(reminders).omit({ id: true });
 
+export * from "./models/chat";
+
 export type Cat = typeof cats.$inferSelect;
 export type InsertCat = z.infer<typeof insertCatSchema>;
 export type Reminder = typeof reminders.$inferSelect;
