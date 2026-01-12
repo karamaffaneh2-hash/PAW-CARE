@@ -4,6 +4,12 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { insertCatSchema, insertReminderSchema } from "@shared/schema";
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
 
 export async function registerRoutes(
   httpServer: Server,
@@ -15,6 +21,43 @@ export async function registerRoutes(
       // Should handle session generation if not present, but express-session handles this
     }
     next();
+  });
+
+  // --- AI ROUTES ---
+  app.post(api.ai.chat.path, async (req, res) => {
+    try {
+      const { message, catContext } = api.ai.chat.input.parse(req.body);
+      
+      let systemPrompt = "You are a helpful cat care assistant. Provide clear, friendly, and practical advice for cat owners.";
+      if (catContext) {
+        systemPrompt += ` You are helping with a cat named ${catContext.name || "the cat"}.`;
+        if (catContext.breed) systemPrompt += ` Breed: ${catContext.breed}.`;
+        if (catContext.age) systemPrompt += ` Age: ${catContext.age} months.`;
+        if (catContext.weight) systemPrompt += ` Weight: ${catContext.weight} kg.`;
+      }
+      systemPrompt += " If asked about feeding amounts, use the provided weight to give a specific estimate based on standard RER (Resting Energy Requirement) = 70 * (weight_kg ^ 0.75) and maintenance factors (1.2 for neutered adult, 1.4 for active adult).";
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5.1",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: message }
+        ],
+        max_completion_tokens: 1024,
+      });
+
+      const reply = response.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
+      res.json({ reply });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      console.error("AI Error:", err);
+      res.status(500).json({ message: "Failed to get AI response" });
+    }
   });
 
   // --- CAT ROUTES ---
