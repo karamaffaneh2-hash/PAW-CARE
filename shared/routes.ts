@@ -15,43 +15,43 @@ export const errorSchemas = {
 };
 
 export const api = {
-  cats: {
+  pets: {
     list: {
       method: 'GET' as const,
-      path: '/api/cats',
+      path: '/api/pets',
       responses: {
-        200: z.array(z.custom<typeof cats.$inferSelect>()),
+        200: z.array(z.custom<typeof pets.$inferSelect>()),
       },
     },
     get: {
       method: 'GET' as const,
-      path: '/api/cats/:id',
+      path: '/api/pets/:id',
       responses: {
-        200: z.custom<typeof cats.$inferSelect>(),
+        200: z.custom<typeof pets.$inferSelect>(),
         404: errorSchemas.notFound,
       },
     },
     create: {
       method: 'POST' as const,
-      path: '/api/cats',
-      input: insertCatSchema.omit({ sessionId: true }),
+      path: '/api/pets',
+      input: insertPetSchema.omit({ sessionId: true }),
       responses: {
-        201: z.custom<typeof cats.$inferSelect>(),
+        201: z.custom<typeof pets.$inferSelect>(),
         400: errorSchemas.validation,
       },
     },
     update: {
       method: 'PUT' as const,
-      path: '/api/cats/:id',
-      input: insertCatSchema.omit({ sessionId: true }).partial(),
+      path: '/api/pets/:id',
+      input: insertPetSchema.omit({ sessionId: true }).partial(),
       responses: {
-        200: z.custom<typeof cats.$inferSelect>(),
+        200: z.custom<typeof pets.$inferSelect>(),
         404: errorSchemas.notFound,
       },
     },
     delete: {
       method: 'DELETE' as const,
-      path: '/api/cats/:id',
+      path: '/api/pets/:id',
       responses: {
         204: z.void(),
         404: errorSchemas.notFound,
@@ -61,15 +61,15 @@ export const api = {
   reminders: {
     list: {
       method: 'GET' as const,
-      path: '/api/cats/:catId/reminders',
+      path: '/api/pets/:petId/reminders',
       responses: {
         200: z.array(z.custom<typeof reminders.$inferSelect>()),
       },
     },
     create: {
       method: 'POST' as const,
-      path: '/api/cats/:catId/reminders',
-      input: insertReminderSchema.omit({ catId: true }),
+      path: '/api/pets/:petId/reminders',
+      input: insertReminderSchema.omit({ petId: true }),
       responses: {
         201: z.custom<typeof reminders.$inferSelect>(),
         400: errorSchemas.validation,
@@ -78,7 +78,7 @@ export const api = {
     update: {
       method: 'PUT' as const,
       path: '/api/reminders/:id',
-      input: insertReminderSchema.omit({ catId: true }).partial(),
+      input: insertReminderSchema.omit({ petId: true }).partial(),
       responses: {
         200: z.custom<typeof reminders.$inferSelect>(),
         404: errorSchemas.notFound,
@@ -108,7 +108,8 @@ export const api = {
       path: '/api/ai/chat',
       input: z.object({
         message: z.string(),
-        catContext: z.object({
+        petContext: z.object({
+          type: z.string().optional(),
           name: z.string().optional(),
           age: z.number().optional(),
           weight: z.string().optional(),

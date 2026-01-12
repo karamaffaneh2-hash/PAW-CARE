@@ -3,7 +3,7 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
-import { insertCatSchema, insertReminderSchema } from "@shared/schema";
+import { insertPetSchema, insertReminderSchema } from "@shared/schema";
 import OpenAI from "openai";
 
 const openai = new OpenAI({
@@ -28,14 +28,14 @@ export async function registerRoutes(
     try {
       const { message, catContext } = api.ai.chat.input.parse(req.body);
       
-      let systemPrompt = "You are a helpful cat care assistant. Provide clear, friendly, and practical advice for cat owners.";
+      let systemPrompt = "You are a helpful pet care assistant. Provide clear, friendly, and practical advice for pet owners.";
       if (catContext) {
-        systemPrompt += ` You are helping with a cat named ${catContext.name || "the cat"}.`;
+        systemPrompt += ` You are helping with a pet named ${catContext.name || "the pet"}.`;
         if (catContext.breed) systemPrompt += ` Breed: ${catContext.breed}.`;
         if (catContext.age) systemPrompt += ` Age: ${catContext.age} months.`;
         if (catContext.weight) systemPrompt += ` Weight: ${catContext.weight} kg.`;
       }
-      systemPrompt += " If asked about feeding amounts, use the provided weight to give a specific estimate based on standard RER (Resting Energy Requirement) = 70 * (weight_kg ^ 0.75) and maintenance factors (1.2 for neutered adult, 1.4 for active adult).";
+      systemPrompt += " If asked about feeding amounts, use the provided weight to give a specific estimate based on standard requirements for the specific animal type.";
 
       const response = await openai.chat.completions.create({
         model: "gpt-5.1",
@@ -60,7 +60,7 @@ export async function registerRoutes(
     }
   });
 
-  // --- CAT ROUTES ---
+  // --- PET ROUTES ---
 
   app.get(api.cats.list.path, async (req, res) => {
     const cats = await storage.getCats(req.sessionID);
@@ -72,12 +72,11 @@ export async function registerRoutes(
     const cat = await storage.getCat(id);
     
     if (!cat) {
-      return res.status(404).json({ message: "Cat not found" });
+      return res.status(404).json({ message: "Pet not found" });
     }
     
-    // Security check: Ensure cat belongs to session (basic privacy)
     if (cat.sessionId !== req.sessionID) {
-      return res.status(404).json({ message: "Cat not found" });
+      return res.status(404).json({ message: "Pet not found" });
     }
     
     res.json(cat);
@@ -108,7 +107,7 @@ export async function registerRoutes(
       const existingCat = await storage.getCat(id);
       
       if (!existingCat || existingCat.sessionId !== req.sessionID) {
-        return res.status(404).json({ message: "Cat not found" });
+        return res.status(404).json({ message: "Pet not found" });
       }
 
       const input = api.cats.update.input.parse(req.body);
@@ -130,7 +129,7 @@ export async function registerRoutes(
     const existingCat = await storage.getCat(id);
     
     if (!existingCat || existingCat.sessionId !== req.sessionID) {
-      return res.status(404).json({ message: "Cat not found" });
+      return res.status(404).json({ message: "Pet not found" });
     }
 
     await storage.deleteCat(id);
@@ -140,32 +139,30 @@ export async function registerRoutes(
   // --- REMINDER ROUTES ---
 
   app.get(api.reminders.list.path, async (req, res) => {
-    const catId = Number(req.params.catId);
+    const petId = Number(req.params.petId);
     
-    // Check if cat belongs to session
-    const cat = await storage.getCat(catId);
+    const cat = await storage.getCat(petId);
     if (!cat || cat.sessionId !== req.sessionID) {
-      return res.status(404).json({ message: "Cat not found" });
+      return res.status(404).json({ message: "Pet not found" });
     }
 
-    const reminders = await storage.getReminders(catId);
+    const reminders = await storage.getReminders(petId);
     res.json(reminders);
   });
 
   app.post(api.reminders.create.path, async (req, res) => {
     try {
-      const catId = Number(req.params.catId);
+      const petId = Number(req.params.petId);
       
-      // Check if cat belongs to session
-      const cat = await storage.getCat(catId);
+      const cat = await storage.getCat(petId);
       if (!cat || cat.sessionId !== req.sessionID) {
-        return res.status(404).json({ message: "Cat not found" });
+        return res.status(404).json({ message: "Pet not found" });
       }
 
       const input = api.reminders.create.input.parse(req.body);
       const reminder = await storage.createReminder({
         ...input,
-        catId,
+        petId,
       });
       res.status(201).json(reminder);
     } catch (err) {
