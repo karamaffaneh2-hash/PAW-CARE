@@ -20,6 +20,9 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async getCats(sessionId: string): Promise<Cat[]> {
+    if (!sessionId) {
+      return await db.select().from(cats);
+    }
     return await db.select().from(cats).where(eq(cats.sessionId, sessionId));
   }
 
