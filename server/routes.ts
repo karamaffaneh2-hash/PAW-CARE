@@ -202,5 +202,39 @@ export async function registerRoutes(
     res.json(updatedReminder);
   });
 
+  // Seed data if empty
+  const allCats = await storage.getCats(""); 
+  if (allCats.length === 0) {
+    const seedSession = "seed-session-" + Math.random().toString(36).substring(7);
+    const cat = await storage.createCat({
+      name: "Luna",
+      age: 2,
+      weight: "4.5",
+      breed: "Tabby",
+      sessionId: seedSession,
+    });
+    
+    await storage.createReminder({
+      catId: cat.id,
+      type: "feeding",
+      title: "Morning Breakfast",
+      time: "08:00",
+      frequency: "daily",
+    });
+
+    await storage.createReminder({
+      catId: cat.id,
+      type: "vaccine",
+      title: "Rabies Booster",
+      date: new Date(2026, 5, 15),
+      frequency: "once",
+    });
+  }
+  
   return httpServer;
+}
+
+async function seedDatabase() {
+  // We'll use a special session ID for the seed data or just check if any cats exist
+  // Since session IDs are ephemeral, we'll check if any cats exist at all
 }
