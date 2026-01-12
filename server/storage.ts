@@ -16,6 +16,13 @@ export interface IStorage {
   createReminder(reminder: InsertReminder): Promise<Reminder>;
   updateReminder(id: number, reminder: Partial<InsertReminder>): Promise<Reminder | undefined>;
   deleteReminder(id: number): Promise<void>;
+  
+  // Backward compatibility aliases
+  getCats(sessionId: string): Promise<Pet[]>;
+  getCat(id: number): Promise<Pet | undefined>;
+  createCat(cat: InsertPet): Promise<Pet>;
+  updateCat(id: number, cat: Partial<InsertPet>): Promise<Pet | undefined>;
+  deleteCat(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -75,6 +82,13 @@ export class DatabaseStorage implements IStorage {
   async deleteReminder(id: number): Promise<void> {
     await db.delete(reminders).where(eq(reminders.id, id));
   }
+
+  // Compatibility implementations
+  async getCats(sessionId: string) { return this.getPets(sessionId); }
+  async getCat(id: number) { return this.getPet(id); }
+  async createCat(cat: InsertPet) { return this.createPet(cat); }
+  async updateCat(id: number, cat: Partial<InsertPet>) { return this.updatePet(id, cat); }
+  async deleteCat(id: number) { return this.deletePet(id); }
 }
 
 export const storage = new DatabaseStorage();

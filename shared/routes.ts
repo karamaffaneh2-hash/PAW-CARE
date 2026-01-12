@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertCatSchema, insertReminderSchema, cats, reminders } from './schema';
+import { insertPetSchema, insertReminderSchema, pets, reminders } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -58,6 +58,9 @@ export const api = {
       },
     },
   },
+  // Keep cats as an alias for frontend compatibility
+  get cats() { return this.pets; },
+  
   reminders: {
     list: {
       method: 'GET' as const,
@@ -109,6 +112,14 @@ export const api = {
       input: z.object({
         message: z.string(),
         petContext: z.object({
+          type: z.string().optional(),
+          name: z.string().optional(),
+          age: z.number().optional(),
+          weight: z.string().optional(),
+          breed: z.string().optional(),
+        }).optional(),
+        // Keep catContext alias for compatibility
+        catContext: z.object({
           type: z.string().optional(),
           name: z.string().optional(),
           age: z.number().optional(),
