@@ -1,17 +1,17 @@
 import { db } from "./db";
-import { cats, reminders, type Cat, type InsertCat, type Reminder, type InsertReminder } from "@shared/schema";
+import { pets, reminders, type Pet, type InsertPet, type Reminder, type InsertReminder } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
-  // Cat operations
-  getCats(sessionId: string): Promise<Cat[]>;
-  getCat(id: number): Promise<Cat | undefined>;
-  createCat(cat: InsertCat): Promise<Cat>;
-  updateCat(id: number, cat: Partial<InsertCat>): Promise<Cat | undefined>;
-  deleteCat(id: number): Promise<void>;
+  // Pet operations
+  getPets(sessionId: string): Promise<Pet[]>;
+  getPet(id: number): Promise<Pet | undefined>;
+  createPet(pet: InsertPet): Promise<Pet>;
+  updatePet(id: number, pet: Partial<InsertPet>): Promise<Pet | undefined>;
+  deletePet(id: number): Promise<void>;
 
   // Reminder operations
-  getReminders(catId: number): Promise<Reminder[]>;
+  getReminders(petId: number): Promise<Reminder[]>;
   getReminder(id: number): Promise<Reminder | undefined>;
   createReminder(reminder: InsertReminder): Promise<Reminder>;
   updateReminder(id: number, reminder: Partial<InsertReminder>): Promise<Reminder | undefined>;
@@ -19,38 +19,38 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  async getCats(sessionId: string): Promise<Cat[]> {
+  async getPets(sessionId: string): Promise<Pet[]> {
     if (!sessionId) {
-      return await db.select().from(cats);
+      return await db.select().from(pets);
     }
-    return await db.select().from(cats).where(eq(cats.sessionId, sessionId));
+    return await db.select().from(pets).where(eq(pets.sessionId, sessionId));
   }
 
-  async getCat(id: number): Promise<Cat | undefined> {
-    const [cat] = await db.select().from(cats).where(eq(cats.id, id));
-    return cat;
+  async getPet(id: number): Promise<Pet | undefined> {
+    const [pet] = await db.select().from(pets).where(eq(pets.id, id));
+    return pet;
   }
 
-  async createCat(cat: InsertCat): Promise<Cat> {
-    const [newCat] = await db.insert(cats).values(cat).returning();
-    return newCat;
+  async createPet(pet: InsertPet): Promise<Pet> {
+    const [newPet] = await db.insert(pets).values(pet).returning();
+    return newPet;
   }
 
-  async updateCat(id: number, catUpdates: Partial<InsertCat>): Promise<Cat | undefined> {
-    const [updatedCat] = await db
-      .update(cats)
-      .set(catUpdates)
-      .where(eq(cats.id, id))
+  async updatePet(id: number, petUpdates: Partial<InsertPet>): Promise<Pet | undefined> {
+    const [updatedPet] = await db
+      .update(pets)
+      .set(petUpdates)
+      .where(eq(pets.id, id))
       .returning();
-    return updatedCat;
+    return updatedPet;
   }
 
-  async deleteCat(id: number): Promise<void> {
-    await db.delete(cats).where(eq(cats.id, id));
+  async deletePet(id: number): Promise<void> {
+    await db.delete(pets).where(eq(pets.id, id));
   }
 
-  async getReminders(catId: number): Promise<Reminder[]> {
-    return await db.select().from(reminders).where(eq(reminders.catId, catId));
+  async getReminders(petId: number): Promise<Reminder[]> {
+    return await db.select().from(reminders).where(eq(reminders.petId, petId));
   }
 
   async getReminder(id: number): Promise<Reminder | undefined> {
