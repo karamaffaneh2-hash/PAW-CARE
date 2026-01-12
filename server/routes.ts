@@ -17,28 +17,25 @@ export async function registerRoutes(
 ): Promise<Server> {
   // Middleware to ensure session ID exists
   app.use((req, res, next) => {
-    if (!req.sessionID) {
-      // Should handle session generation if not present, but express-session handles this
-    }
     next();
   });
 
   // --- AI ROUTES ---
   app.post(api.ai.chat.path, async (req, res) => {
     try {
-      const { message, catContext } = api.ai.chat.input.parse(req.body);
+      const { message, petContext } = api.ai.chat.input.parse(req.body);
       
       let systemPrompt = "You are a helpful pet care assistant. Provide clear, friendly, and practical advice for pet owners.";
-      if (catContext) {
-        systemPrompt += ` You are helping with a pet named ${catContext.name || "the pet"}.`;
-        if (catContext.breed) systemPrompt += ` Breed: ${catContext.breed}.`;
-        if (catContext.age) systemPrompt += ` Age: ${catContext.age} months.`;
-        if (catContext.weight) systemPrompt += ` Weight: ${catContext.weight} kg.`;
+      if (petContext) {
+        systemPrompt += ` You are helping with a ${petContext.type || 'pet'} named ${petContext.name || "the pet"}.`;
+        if (petContext.breed) systemPrompt += ` Breed: ${petContext.breed}.`;
+        if (petContext.age) systemPrompt += ` Age: ${petContext.age} months.`;
+        if (petContext.weight) systemPrompt += ` Weight: ${petContext.weight} kg.`;
       }
       systemPrompt += " If asked about feeding amounts, use the provided weight to give a specific estimate based on standard requirements for the specific animal type.";
 
       const response = await openai.chat.completions.create({
-        model: "gpt-5.1",
+        model: "gpt-4o",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: message }
@@ -62,34 +59,30 @@ export async function registerRoutes(
 
   // --- PET ROUTES ---
 
-  app.get(api.cats.list.path, async (req, res) => {
-    const cats = await storage.getCats(req.sessionID);
-    res.json(cats);
+  app.get(api.pets.list.path, async (req, res) => {
+    const pets = await storage.getPets(req.sessionID);
+    res.json(pets);
   });
 
-  app.get(api.cats.get.path, async (req, res) => {
+  app.get(api.pets.get.path, async (req, res) => {
     const id = Number(req.params.id);
-    const cat = await storage.getCat(id);
+    const pet = await storage.getPet(id);
     
-    if (!cat) {
+    if (!pet || pet.sessionId !== req.sessionID) {
       return res.status(404).json({ message: "Pet not found" });
     }
     
-    if (cat.sessionId !== req.sessionID) {
-      return res.status(404).json({ message: "Pet not found" });
-    }
-    
-    res.json(cat);
+    res.json(pet);
   });
 
-  app.post(api.cats.create.path, async (req, res) => {
+  app.post(api.pets.create.path, async (req, res) => {
     try {
-      const input = api.cats.create.input.parse(req.body);
-      const cat = await storage.createCat({
+      const input = api.pets.create.input.parse(req.body);
+      const pet = await storage.createPet({
         ...input,
         sessionId: req.sessionID,
       });
-      res.status(201).json(cat);
+      res.status(201).json(pet);
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({
@@ -101,18 +94,18 @@ export async function registerRoutes(
     }
   });
 
-  app.put(api.cats.update.path, async (req, res) => {
+  app.put(api.pets.update.path, async (req, res) => {
     try {
       const id = Number(req.params.id);
-      const existingCat = await storage.getCat(id);
+      const existingPet = await storage.getPet(id);
       
-      if (!existingCat || existingCat.sessionId !== req.sessionID) {
+      if (!existingPet || existingPet.sessionId !== req.sessionID) {
         return res.status(404).json({ message: "Pet not found" });
       }
 
-      const input = api.cats.update.input.parse(req.body);
-      const updatedCat = await storage.updateCat(id, input);
-      res.json(updatedCat);
+      const input = api.pets.update.input.parse(req.body);
+      const updatedPet = await storage.updatePet(id, input);
+      res.json(updatedPet);
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({
@@ -124,15 +117,15 @@ export async function registerRoutes(
     }
   });
 
-  app.delete(api.cats.delete.path, async (req, res) => {
+  app.delete(api.pets.delete.path, async (req, res) => {
     const id = Number(req.params.id);
-    const existingCat = await storage.getCat(id);
+    const existingPet = await storage.getPet(id);
     
-    if (!existingCat || existingCat.sessionId !== req.sessionID) {
+    if (!existingPet || existingPet.sessionId !== req.sessionID) {
       return res.status(404).json({ message: "Pet not found" });
     }
 
-    await storage.deleteCat(id);
+    await storage.deletePet(id);
     res.status(204).send();
   });
 
@@ -141,8 +134,8 @@ export async function registerRoutes(
   app.get(api.reminders.list.path, async (req, res) => {
     const petId = Number(req.params.petId);
     
-    const cat = await storage.getCat(petId);
-    if (!cat || cat.sessionId !== req.sessionID) {
+    const pet = await storage.getPet(petId);
+    if (!pet || pet.sessionId !== req.sessionID) {
       return res.status(404).json({ message: "Pet not found" });
     }
 
@@ -154,8 +147,8 @@ export async function registerRoutes(
     try {
       const petId = Number(req.params.petId);
       
-      const cat = await storage.getCat(petId);
-      if (!cat || cat.sessionId !== req.sessionID) {
+      const pet = await storage.getPet(petId);
+      if (!pet || pet.sessionId !== req.sessionID) {
         return res.status(404).json({ message: "Pet not found" });
       }
 
@@ -185,9 +178,8 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Reminder not found" });
       }
       
-      // Verify ownership via cat
-      const cat = await storage.getCat(existingReminder.catId);
-      if (!cat || cat.sessionId !== req.sessionID) {
+      const pet = await storage.getPet(existingReminder.petId);
+      if (!pet || pet.sessionId !== req.sessionID) {
         return res.status(404).json({ message: "Reminder not found" });
       }
 
@@ -213,9 +205,8 @@ export async function registerRoutes(
       return res.status(404).json({ message: "Reminder not found" });
     }
     
-    // Verify ownership via cat
-    const cat = await storage.getCat(existingReminder.catId);
-    if (!cat || cat.sessionId !== req.sessionID) {
+    const pet = await storage.getPet(existingReminder.petId);
+    if (!pet || pet.sessionId !== req.sessionID) {
       return res.status(404).json({ message: "Reminder not found" });
     }
 
@@ -231,9 +222,8 @@ export async function registerRoutes(
       return res.status(404).json({ message: "Reminder not found" });
     }
     
-    // Verify ownership via cat
-    const cat = await storage.getCat(existingReminder.catId);
-    if (!cat || cat.sessionId !== req.sessionID) {
+    const pet = await storage.getPet(existingReminder.petId);
+    if (!pet || pet.sessionId !== req.sessionID) {
       return res.status(404).json({ message: "Reminder not found" });
     }
 
@@ -242,39 +232,8 @@ export async function registerRoutes(
     res.json(updatedReminder);
   });
 
-  // Seed data if empty
-  const allCats = await storage.getCats(""); 
-  if (allCats.length === 0) {
-    const seedSession = "seed-session-" + Math.random().toString(36).substring(7);
-    const cat = await storage.createCat({
-      name: "Luna",
-      age: 24, // 2 years
-      weight: "4.5",
-      breed: "Tabby",
-      sessionId: seedSession,
-    });
-    
-    await storage.createReminder({
-      catId: cat.id,
-      type: "feeding",
-      title: "Morning Breakfast",
-      time: "08:00",
-      frequency: "daily",
-    });
-
-    await storage.createReminder({
-      catId: cat.id,
-      type: "vaccine",
-      title: "Rabies Booster",
-      date: new Date(2026, 5, 15),
-      frequency: "once",
-    });
-  }
+  // Backward compatibility routes for old 'cats' paths if needed
+  // (Assuming api.pets and api.cats share paths but different keys in shared/routes.ts)
   
   return httpServer;
-}
-
-async function seedDatabase() {
-  // We'll use a special session ID for the seed data or just check if any cats exist
-  // Since session IDs are ephemeral, we'll check if any cats exist at all
 }
