@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
 interface ReminderListProps {
-  catId: number;
+  petId: number;
 }
 
 const icons: Record<string, any> = {
@@ -29,8 +29,8 @@ const colors: Record<string, string> = {
   other: "text-gray-500 bg-gray-50"
 };
 
-export function ReminderList({ catId }: ReminderListProps) {
-  const { data: reminders, isLoading } = useReminders(catId);
+export function ReminderList({ petId }: ReminderListProps) {
+  const { data: reminders, isLoading } = useReminders(petId);
   const toggleMutation = useToggleReminder();
   const deleteMutation = useDeleteReminder();
 
@@ -64,8 +64,8 @@ export function ReminderList({ catId }: ReminderListProps) {
             <ReminderItem 
               key={reminder.id} 
               reminder={reminder} 
-              onToggle={() => toggleMutation.mutate({ id: reminder.id, completed: !reminder.completed, catId })}
-              onDelete={() => deleteMutation.mutate({ id: reminder.id, catId })}
+              onToggle={() => toggleMutation.mutate({ id: reminder.id, completed: !reminder.completed, petId })}
+              onDelete={() => deleteMutation.mutate({ id: reminder.id, petId })}
             />
           ))}
         </AnimatePresence>
@@ -79,8 +79,8 @@ export function ReminderList({ catId }: ReminderListProps) {
               <ReminderItem 
                 key={reminder.id} 
                 reminder={reminder} 
-                onToggle={() => toggleMutation.mutate({ id: reminder.id, completed: !reminder.completed, catId })}
-                onDelete={() => deleteMutation.mutate({ id: reminder.id, catId })}
+                onToggle={() => toggleMutation.mutate({ id: reminder.id, completed: !reminder.completed, petId })}
+                onDelete={() => deleteMutation.mutate({ id: reminder.id, petId })}
               />
             ))}
           </AnimatePresence>

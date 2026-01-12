@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useParams, Link, useLocation } from "wouter";
-import { useCat, useDeleteCat } from "@/hooks/use-cats";
+import { usePet, useDeleteCat } from "@/hooks/use-cats";
 import { Layout } from "@/components/Layout";
 import { ReminderList } from "@/components/ReminderList";
 import { FoodCalculator } from "@/components/FoodCalculator";
@@ -12,7 +12,8 @@ import {
   Plus,
   Weight, 
   CalendarHeart,
-  Activity
+  Activity,
+  Cat, Dog, Bird, Mouse, Turtle
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -33,20 +34,30 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export default function CatDashboard() {
+const petIcons: Record<string, any> = {
+  cat: Cat,
+  dog: Dog,
+  bird: Bird,
+  hamster: Mouse,
+  turtle: Turtle,
+};
+
+export default function PetDashboard() {
   const { id } = useParams();
-  const catId = Number(id);
-  const { data: cat, isLoading } = useCat(catId);
+  const petId = Number(id);
+  const { data: pet, isLoading } = usePet(petId);
   const deleteMutation = useDeleteCat();
   const [, setLocation] = useLocation();
 
   const handleDelete = async () => {
-    await deleteMutation.mutateAsync(catId);
+    await deleteMutation.mutateAsync(petId);
     setLocation("/");
   };
 
   if (isLoading) return <LoadingScreen />;
-  if (!cat) return <div className="p-8 text-center">Cat not found</div>;
+  if (!pet) return <div className="p-8 text-center">Pet not found</div>;
+
+  const PetIcon = petIcons[pet.type] || Cat;
 
   return (
     <Layout>
@@ -60,7 +71,7 @@ export default function CatDashboard() {
           </Link>
           
           <div className="flex gap-2">
-            <FoodCalculator catWeight={cat.weight} catName={cat.name} />
+            <FoodCalculator petWeight={pet.weight} petName={pet.name} petType={pet.type} />
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -69,7 +80,7 @@ export default function CatDashboard() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48 rounded-2xl p-2">
-                <Link href={`/cat/${cat.id}/edit`}>
+                <Link href={`/cat/${pet.id}/edit`}>
                   <DropdownMenuItem className="rounded-xl cursor-pointer font-medium p-2.5">
                     <Settings className="w-4 h-4 mr-2" />
                     Edit Profile
@@ -83,14 +94,14 @@ export default function CatDashboard() {
                       onSelect={(e) => e.preventDefault()}
                     >
                       <Trash2 className="w-4 h-4 mr-2" />
-                      Delete Cat
+                      Delete Pet
                     </DropdownMenuItem>
                   </AlertDialogTrigger>
                   <AlertDialogContent className="rounded-3xl">
                     <AlertDialogHeader>
                       <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will permanently delete {cat.name}'s profile and all reminders.
+                        This will permanently delete {pet.name}'s profile and all reminders.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -110,12 +121,12 @@ export default function CatDashboard() {
             animate={{ scale: 1, opacity: 1 }}
             className="w-24 h-24 bg-white rounded-full shadow-xl shadow-primary/20 flex items-center justify-center mb-4 border-4 border-white"
           >
-            <span className="text-4xl">🐱</span>
+            <PetIcon className="w-12 h-12 text-primary" />
           </motion.div>
           
-          <h1 className="text-3xl font-display font-black text-foreground mb-1">{cat.name}</h1>
+          <h1 className="text-3xl font-display font-black text-foreground mb-1">{pet.name}</h1>
           <p className="text-sm font-medium text-muted-foreground mb-6">
-            {cat.breed || "Cat"} • {cat.age} months old
+            {pet.breed || pet.type.charAt(0).toUpperCase() + pet.type.slice(1)} • {pet.age} months old
           </p>
 
           <div className="grid grid-cols-2 gap-4 w-full max-w-xs">
@@ -125,7 +136,7 @@ export default function CatDashboard() {
               </div>
               <div className="text-left">
                 <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wide">Weight</p>
-                <p className="text-lg font-bold">{cat.weight} kg</p>
+                <p className="text-lg font-bold">{pet.weight} kg</p>
               </div>
             </div>
             
@@ -148,7 +159,7 @@ export default function CatDashboard() {
             <CalendarHeart className="w-5 h-5 text-primary" />
             Reminders
           </h3>
-          <Link href={`/cat/${cat.id}/add-reminder`}>
+          <Link href={`/cat/${pet.id}/add-reminder`}>
             <Button size="sm" className="rounded-full h-8 text-xs font-bold bg-primary hover:bg-primary/90">
               <Plus className="w-3.5 h-3.5 mr-1" />
               Add
@@ -156,7 +167,7 @@ export default function CatDashboard() {
           </Link>
         </div>
 
-        <ReminderList catId={catId} />
+        <ReminderList petId={petId} />
       </div>
     </Layout>
   );
