@@ -6,23 +6,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 interface FoodCalculatorProps {
-  catWeight?: string;
-  catName?: string;
+  petWeight?: string;
+  petName?: string;
+  petType?: string;
 }
 
-export function FoodCalculator({ catWeight, catName }: FoodCalculatorProps) {
-  const [weight, setWeight] = useState(catWeight || "");
+export function FoodCalculator({ petWeight, petName, petType = "cat" }: FoodCalculatorProps) {
+  const [weight, setWeight] = useState(petWeight || "");
   const [factor, setFactor] = useState<"neutered" | "intact" | "active">("neutered");
 
   const weightNum = parseFloat(weight);
   
-  // RER = 70 * (weight_kg ^ 0.75)
+  // RER = 70 * (weight_kg ^ 0.75) for cats and dogs
   const rer = useMemo(() => {
     if (!weightNum || isNaN(weightNum)) return 0;
     return Math.round(70 * Math.pow(weightNum, 0.75));
   }, [weightNum]);
 
-  // DER (Daily Energy Requirement) multipliers
+  // DER (Daily Energy Requirement) multipliers (Simplified generic)
   const multipliers = {
     neutered: 1.2,
     intact: 1.4,
@@ -51,7 +52,7 @@ export function FoodCalculator({ catWeight, catName }: FoodCalculatorProps) {
 
         <div className="space-y-6 pt-4">
           <div className="space-y-2">
-            <Label>Cat's Weight (kg)</Label>
+            <Label>{petType.charAt(0).toUpperCase() + petType.slice(1)}'s Weight (kg)</Label>
             <Input 
               type="number" 
               value={weight} 
@@ -95,7 +96,7 @@ export function FoodCalculator({ catWeight, catName }: FoodCalculatorProps) {
           )}
 
           <p className="text-xs text-center text-muted-foreground px-4">
-            *Consult your vet for precise dietary needs. This is an estimate based on standard RER formulas.
+            *Consult your vet for precise dietary needs. This is an estimate based on standard formulas.
           </p>
         </div>
       </DialogContent>
