@@ -1,18 +1,39 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const cats = pgTable("cats", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  name: text("name").notNull(),
+  age: integer("age").notNull(),
+  weight: text("weight").notNull(), // Storing as text to allow flexible input, parsed as float for calc
+  breed: text("breed"),
+  image: text("image"),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const reminders = pgTable("reminders", {
+  id: serial("id").primaryKey(),
+  catId: integer("cat_id").notNull(),
+  type: text("type").notNull(), // 'feeding', 'water', 'vaccine', 'deworming', 'bathing', 'vet', 'other'
+  title: text("title").notNull(),
+  time: text("time"), // "08:00" 24h format
+  date: timestamp("date"), // ISO date for one-off events
+  completed: boolean("completed").default(false),
+  frequency: text("frequency").default("once"), // 'daily', 'weekly', 'monthly', 'yearly', 'once'
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const insertCatSchema = createInsertSchema(cats).omit({ id: true });
+export const insertReminderSchema = createInsertSchema(reminders).omit({ id: true });
+
+export type Cat = typeof cats.$inferSelect;
+export type InsertCat = z.infer<typeof insertCatSchema>;
+export type Reminder = typeof reminders.$inferSelect;
+export type InsertReminder = z.infer<typeof insertReminderSchema>;
+
+// Request Types
+export type CreateCatRequest = Omit<InsertCat, "sessionId">; // sessionId handled by backend
+export type UpdateCatRequest = Partial<CreateCatRequest>;
+
+export type CreateReminderRequest = Omit<InsertReminder, "catId"> & { catId: number };
+export type UpdateReminderRequest = Partial<CreateReminderRequest>;
