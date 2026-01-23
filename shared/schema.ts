@@ -25,6 +25,7 @@ export const reminders = pgTable("reminders", {
   date: timestamp("date"), // ISO date for one-off events
   completed: boolean("completed").default(false),
   frequency: text("frequency").default("once"), // 'daily', 'weekly', 'monthly', 'yearly', 'once'
+  sound: text("sound").default("bells"),
 });
 
 export const insertPetSchema = createInsertSchema(pets).omit({ id: true });
