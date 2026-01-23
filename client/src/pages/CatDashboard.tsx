@@ -4,6 +4,7 @@ import { usePet, useDeleteCat } from "@/hooks/use-cats";
 import { Layout } from "@/components/Layout";
 import { ReminderList } from "@/components/ReminderList";
 import { FoodCalculator } from "@/components/FoodCalculator";
+import { AIChat } from "@/components/AIChat";
 import { Button } from "@/components/ui/button";
 import { 
   ArrowLeft, 
@@ -169,6 +170,13 @@ export default function PetDashboard() {
 
         <ReminderList petId={petId} />
       </div>
+      <AIChat petContext={{
+        type: pet.type,
+        name: pet.name,
+        age: pet.age,
+        weight: pet.weight,
+        breed: pet.breed || undefined
+      }} />
     </Layout>
   );
 }
