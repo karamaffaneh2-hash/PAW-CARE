@@ -1,5 +1,6 @@
 import { Layout, PageHeader } from "@/components/Layout";
 import { usePets } from "@/hooks/use-cats";
+import { AIChat } from "@/components/AIChat";
 import { Link } from "wouter";
 import { Plus, ArrowRight, Cat, Dog, Bird, Mouse, Turtle, Heart } from "lucide-react";
 import { motion } from "framer-motion";
@@ -46,6 +47,7 @@ export default function Home() {
           </div>
         )}
       </div>
+      <AIChat />
     </Layout>
   );
 }
