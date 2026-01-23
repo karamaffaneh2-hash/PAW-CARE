@@ -9,10 +9,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Loader2, Utensils, Droplets, Syringe, Bath, Stethoscope, Clock, Check } from "lucide-react";
+import { ArrowLeft, Loader2, Utensils, Droplets, Syringe, Bath, Stethoscope, Clock, Check, Music } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const formSchema = insertReminderSchema.omit({ catId: true }).extend({
+const sounds = [
+  { id: "bells", label: "Bells" },
+  { id: "whistle", label: "Whistle" },
+  { id: "chime", label: "Chime" },
+  { id: "alert", label: "Alert" },
+  { id: "nature", label: "Nature" },
+];
+
+const formSchema = insertReminderSchema.omit({ petId: true }).extend({
   // Add specific frontend validations if needed
 });
 
@@ -39,14 +47,16 @@ export default function ReminderForm() {
       time: "08:00",
       frequency: "daily",
       completed: false,
+      sound: "bells",
     },
   });
 
   const selectedType = form.watch("type");
+  const selectedSound = form.watch("sound");
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     try {
-      await createMutation.mutateAsync({ catId: Number(catId), ...data });
+      await createMutation.mutateAsync({ petId: Number(catId), ...data });
       setLocation(`/cat/${catId}`);
     } catch (error) {
       console.error(error);
@@ -122,6 +132,41 @@ export default function ReminderForm() {
                 </FormItem>
               )}
             />
+
+            <div className="space-y-3">
+              <FormLabel>Reminder Sound</FormLabel>
+              <div className="flex gap-3 overflow-x-auto pb-4 pt-1 -mx-2 px-2 no-scrollbar">
+                {sounds.map((sound) => {
+                  const isSelected = selectedSound === sound.id;
+                  return (
+                    <button
+                      key={sound.id}
+                      type="button"
+                      onClick={() => form.setValue("sound", sound.id)}
+                      className={cn(
+                        "flex-shrink-0 flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all min-w-[90px]",
+                        isSelected 
+                          ? "border-primary bg-primary/5 shadow-md scale-105" 
+                          : "border-neutral-100 bg-white opacity-60 hover:opacity-100"
+                      )}
+                    >
+                      <div className={cn(
+                        "w-10 h-10 rounded-full flex items-center justify-center",
+                        isSelected ? "bg-primary text-white" : "bg-neutral-100 text-muted-foreground"
+                      )}>
+                        <Music className="w-5 h-5" />
+                      </div>
+                      <span className={cn(
+                        "text-xs font-bold",
+                        isSelected ? "text-primary" : "text-muted-foreground"
+                      )}>
+                        {sound.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <div className="grid grid-cols-2 gap-4">
               <FormField
