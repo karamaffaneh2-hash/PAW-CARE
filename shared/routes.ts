@@ -126,6 +126,7 @@ export const api = {
           weight: z.string().optional(),
           breed: z.string().optional(),
         }).optional(),
+        image: z.string().optional(),
       }),
       responses: {
         200: z.object({
