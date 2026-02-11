@@ -23,7 +23,7 @@ export async function registerRoutes(
   // --- AI ROUTES ---
   app.post(api.ai.chat.path, async (req, res) => {
     try {
-      const { message, petContext } = api.ai.chat.input.parse(req.body);
+      const { message, petContext, image } = api.ai.chat.input.parse(req.body);
       
       let systemPrompt = "You are a helpful pet care assistant. Provide clear, friendly, and practical advice for pet owners.";
       if (petContext) {
@@ -34,11 +34,19 @@ export async function registerRoutes(
       }
       systemPrompt += " If asked about feeding amounts, use the provided weight to give a specific estimate based on standard requirements for the specific animal type.";
 
+      const userContent: any[] = [{ type: "text", text: message }];
+      if (image) {
+        userContent.push({
+          type: "image_url",
+          image_url: { url: image }
+        });
+      }
+
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: message }
+          { role: "user", content: userContent as any }
         ],
         max_completion_tokens: 1024,
       });

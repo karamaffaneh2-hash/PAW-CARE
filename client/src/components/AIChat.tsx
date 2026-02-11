@@ -4,13 +4,14 @@ import { api } from "@shared/routes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Bot, User, Send, Loader2, X, MessageSquare } from "lucide-react";
+import { Bot, User, Send, Loader2, X, MessageSquare, ImagePlus, ImageIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
+  image?: string;
 }
 
 interface AIChatProps {
@@ -34,14 +35,16 @@ export function AIChat({ petContext }: AIChatProps) {
     }
   ]);
   const [input, setInput] = useState("");
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const mutation = useMutation({
-    mutationFn: async (message: string) => {
+    mutationFn: async ({ message, image }: { message: string, image?: string }) => {
       const res = await fetch(api.ai.chat.path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, petContext }),
+        body: JSON.stringify({ message, petContext, image }),
       });
       if (!res.ok) throw new Error("Failed to get AI response");
       return res.json() as Promise<{ reply: string }>;
@@ -52,12 +55,26 @@ export function AIChat({ petContext }: AIChatProps) {
   });
 
   const handleSend = () => {
-    if (!input.trim() || mutation.isPending) return;
+    if ((!input.trim() && !selectedImage) || mutation.isPending) return;
     
     const userMessage = input.trim();
+    const imageToSend = selectedImage || undefined;
+    
     setInput("");
-    setMessages(prev => [...prev, { role: "user", content: userMessage }]);
-    mutation.mutate(userMessage);
+    setSelectedImage(null);
+    setMessages(prev => [...prev, { role: "user", content: userMessage, image: imageToSend }]);
+    mutation.mutate({ message: userMessage, image: imageToSend });
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setSelectedImage(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   useEffect(() => {
@@ -121,13 +138,24 @@ export function AIChat({ petContext }: AIChatProps) {
                     )}>
                       {m.role === "user" ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                     </div>
-                    <div className={cn(
-                      "p-3 rounded-2xl text-sm leading-relaxed",
-                      m.role === "user" 
-                        ? "bg-primary text-white rounded-tr-none" 
-                        : "bg-neutral-100 text-foreground rounded-tl-none"
-                    )}>
-                      {m.content}
+                    <div className="flex flex-col gap-2">
+                      {m.image && (
+                        <img 
+                          src={m.image} 
+                          alt="User uploaded" 
+                          className="max-w-full rounded-xl border border-neutral-100 shadow-sm"
+                        />
+                      )}
+                      {m.content && (
+                        <div className={cn(
+                          "p-3 rounded-2xl text-sm leading-relaxed",
+                          m.role === "user" 
+                            ? "bg-primary text-white rounded-tr-none" 
+                            : "bg-neutral-100 text-foreground rounded-tl-none"
+                        )}>
+                          {m.content}
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -145,8 +173,37 @@ export function AIChat({ petContext }: AIChatProps) {
             </ScrollArea>
 
             {/* Input */}
-            <div className="p-4 border-t bg-neutral-50">
+            <div className="p-4 border-t bg-neutral-50 space-y-3">
+              {selectedImage && (
+                <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-primary/20 bg-white">
+                  <img src={selectedImage} alt="Preview" className="w-full h-full object-cover" />
+                  <button 
+                    onClick={() => setSelectedImage(null)}
+                    className="absolute top-1 right-1 bg-black/50 text-white rounded-full p-1 hover:bg-black/70 transition-colors"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
               <div className="flex gap-2">
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleImageSelect}
+                  accept="image/*"
+                  className="hidden"
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => fileInputRef.current?.click()}
+                  className={cn(
+                    "rounded-full w-10 h-10 p-0 text-muted-foreground hover:text-primary transition-colors",
+                    selectedImage && "text-primary bg-primary/10"
+                  )}
+                >
+                  <ImagePlus className="w-5 h-5" />
+                </Button>
                 <Input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -156,7 +213,7 @@ export function AIChat({ petContext }: AIChatProps) {
                 />
                 <Button 
                   onClick={handleSend} 
-                  disabled={mutation.isPending || !input.trim()}
+                  disabled={mutation.isPending || (!input.trim() && !selectedImage)}
                   className="rounded-full w-10 h-10 p-0"
                 >
                   <Send className="w-4 h-4" />
