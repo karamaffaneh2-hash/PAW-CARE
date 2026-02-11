@@ -9,6 +9,7 @@ import CatDashboard from "@/pages/CatDashboard";
 import CatForm from "@/pages/CatForm";
 import ReminderForm from "@/pages/ReminderForm";
 import NotFound from "@/pages/not-found";
+import { ReminderManager } from "@/components/ReminderManager";
 
 function Router() {
   return (
@@ -29,6 +30,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <ReminderManager />
         <Toaster />
         <Router />
       </TooltipProvider>
