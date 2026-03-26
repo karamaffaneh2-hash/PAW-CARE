@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Cat, Home, Plus } from "lucide-react";
+import { Home, Plus, ShoppingBag, Smile } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
@@ -20,22 +20,44 @@ export function Layout({ children, showNav = true }: LayoutProps) {
       
       {showNav && (
         <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pointer-events-none">
-          <div className="w-full max-w-md bg-white/90 backdrop-blur-md border-t border-border/40 pb-safe pt-2 px-6 pointer-events-auto shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.05)]">
+          <div className="w-full max-w-md bg-white/90 backdrop-blur-md border-t border-border/40 pb-safe pt-2 px-4 pointer-events-auto shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.05)]">
             <div className="flex justify-around items-center h-16">
+              
               <Link href="/">
-                <div className={cn(
-                  "flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300",
-                  location === "/" 
-                    ? "text-primary" 
-                    : "text-muted-foreground hover:text-foreground"
-                )}>
+                <div
+                  data-testid="nav-home"
+                  className={cn(
+                    "flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300",
+                    location === "/" 
+                      ? "text-primary" 
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
                   <Home className={cn("w-6 h-6", location === "/" && "fill-current")} />
                   <span className="text-[10px] font-bold tracking-wide">Home</span>
                 </div>
               </Link>
-              
+
+              <Link href="/shop">
+                <div
+                  data-testid="nav-shop"
+                  className={cn(
+                    "flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300",
+                    location.startsWith("/shop")
+                      ? "text-primary"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <ShoppingBag className={cn("w-6 h-6", location.startsWith("/shop") && "fill-current")} />
+                  <span className="text-[10px] font-bold tracking-wide">Shop</span>
+                </div>
+              </Link>
+
               <Link href="/add-cat">
-                <div className="flex flex-col items-center justify-center -mt-8">
+                <div
+                  data-testid="nav-add"
+                  className="flex flex-col items-center justify-center -mt-8"
+                >
                   <div className="w-14 h-14 bg-gradient-to-tr from-primary to-primary/80 rounded-full shadow-lg shadow-primary/30 flex items-center justify-center text-white hover:scale-105 active:scale-95 transition-transform">
                     <Plus className="w-7 h-7" />
                   </div>
@@ -43,12 +65,21 @@ export function Layout({ children, showNav = true }: LayoutProps) {
                 </div>
               </Link>
 
-              <div className={cn(
-                "flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300 opacity-30 cursor-not-allowed"
-              )}>
-                <Cat className="w-6 h-6" />
-                <span className="text-[10px] font-bold tracking-wide">Wiki</span>
-              </div>
+              <Link href="/stickers">
+                <div
+                  data-testid="nav-stickers"
+                  className={cn(
+                    "flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300",
+                    location.startsWith("/stickers")
+                      ? "text-primary"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Smile className={cn("w-6 h-6", location.startsWith("/stickers") && "fill-current")} />
+                  <span className="text-[10px] font-bold tracking-wide">Stickers</span>
+                </div>
+              </Link>
+
             </div>
           </div>
         </nav>
