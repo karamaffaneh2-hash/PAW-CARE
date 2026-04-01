@@ -5,51 +5,77 @@ import { z } from "zod";
 export const pets = pgTable("pets", {
   id: serial("id").primaryKey(),
   sessionId: text("session_id").notNull(),
-  type: text("type").notNull().default("cat"), // 'cat', 'dog', 'bird', 'rabbit', 'hamster'
+  type: text("type").notNull().default("cat"),
   name: text("name").notNull(),
-  age: integer("age").notNull().default(0), // Total months
-  weight: text("weight").notNull(), // Storing as text to allow flexible input, parsed as float for calc
+  age: integer("age").notNull().default(0),
+  weight: text("weight").notNull(),
   breed: text("breed"),
   image: text("image"),
 });
 
-// Alias for transition period
-export const cats = pets;
+export const cats = pets; // Alias
 
 export const reminders = pgTable("reminders", {
   id: serial("id").primaryKey(),
   petId: integer("pet_id").notNull(),
-  type: text("type").notNull(), // 'feeding', 'water', 'vaccine', 'deworming', 'bathing', 'vet', 'other'
+  type: text("type").notNull(),
   title: text("title").notNull(),
-  time: text("time"), // "08:00" 24h format
-  date: timestamp("date"), // ISO date for one-off events
+  time: text("time"),
+  date: timestamp("date"),
   completed: boolean("completed").default(false),
-  frequency: text("frequency").default("once"), // 'daily', 'weekly', 'monthly', 'yearly', 'once'
+  frequency: text("frequency").default("once"),
   sound: text("sound").default("bells"),
 });
 
+export const adoptionPosts = pgTable("adoption_posts", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  posterName: text("poster_name").notNull(),
+  petName: text("pet_name").notNull(),
+  petType: text("pet_type").notNull().default("cat"),
+  breed: text("breed"),
+  ageText: text("age_text").notNull(),
+  location: text("location").notNull(),
+  description: text("description").notNull(),
+  contactPhone: text("contact_phone").notNull(),
+  emoji: text("emoji").notNull().default("🐾"),
+  likes: integer("likes").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Insert schemas ──────────────────────────────────────────────────────────
 export const insertPetSchema = createInsertSchema(pets).omit({ id: true });
 export const insertCatSchema = insertPetSchema; // Alias
 
 export const insertReminderSchema = createInsertSchema(reminders).omit({ id: true });
 
+export const insertAdoptionPostSchema = createInsertSchema(adoptionPosts).omit({
+  id: true,
+  likes: true,
+  createdAt: true,
+});
+
 export * from "./models/chat";
 
+// ── Select types ────────────────────────────────────────────────────────────
 export type Pet = typeof pets.$inferSelect;
 export type Cat = Pet; // Alias
+export type Reminder = typeof reminders.$inferSelect;
+export type AdoptionPost = typeof adoptionPosts.$inferSelect;
 
+// ── Insert types ────────────────────────────────────────────────────────────
 export type InsertPet = z.infer<typeof insertPetSchema>;
 export type InsertCat = InsertPet; // Alias
-
-export type Reminder = typeof reminders.$inferSelect;
 export type InsertReminder = z.infer<typeof insertReminderSchema>;
+export type InsertAdoptionPost = z.infer<typeof insertAdoptionPostSchema>;
 
-// Request Types
-export type CreatePetRequest = Omit<InsertPet, "sessionId">; // sessionId handled by backend
+// ── Request types ───────────────────────────────────────────────────────────
+export type CreatePetRequest = Omit<InsertPet, "sessionId">;
 export type CreateCatRequest = CreatePetRequest; // Alias
-
 export type UpdatePetRequest = Partial<CreatePetRequest>;
 export type UpdateCatRequest = UpdatePetRequest; // Alias
 
 export type CreateReminderRequest = Omit<InsertReminder, "petId"> & { petId: number };
 export type UpdateReminderRequest = Partial<CreateReminderRequest>;
+
+export type CreateAdoptionPostRequest = Omit<InsertAdoptionPost, "sessionId">;

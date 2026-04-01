@@ -1,6 +1,11 @@
 import { db } from "./db";
-import { pets, reminders, type Pet, type InsertPet, type Reminder, type InsertReminder } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
+import {
+  pets, reminders, adoptionPosts,
+  type Pet, type InsertPet,
+  type Reminder, type InsertReminder,
+  type AdoptionPost, type InsertAdoptionPost,
+} from "@shared/schema";
+import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
   // Pet operations
@@ -16,7 +21,14 @@ export interface IStorage {
   createReminder(reminder: InsertReminder): Promise<Reminder>;
   updateReminder(id: number, reminder: Partial<InsertReminder>): Promise<Reminder | undefined>;
   deleteReminder(id: number): Promise<void>;
-  
+
+  // Adoption post operations
+  getAdoptionPosts(): Promise<AdoptionPost[]>;
+  getAdoptionPost(id: number): Promise<AdoptionPost | undefined>;
+  createAdoptionPost(post: InsertAdoptionPost): Promise<AdoptionPost>;
+  likeAdoptionPost(id: number): Promise<AdoptionPost | undefined>;
+  deleteAdoptionPost(id: number, sessionId: string): Promise<void>;
+
   // Backward compatibility aliases
   getCats(sessionId: string): Promise<Pet[]>;
   getCat(id: number): Promise<Pet | undefined>;
@@ -26,10 +38,10 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  // ── Pets ──────────────────────────────────────────────────────────────────
+
   async getPets(sessionId: string): Promise<Pet[]> {
-    if (!sessionId) {
-      return await db.select().from(pets);
-    }
+    if (!sessionId) return await db.select().from(pets);
     return await db.select().from(pets).where(eq(pets.sessionId, sessionId));
   }
 
@@ -44,17 +56,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updatePet(id: number, petUpdates: Partial<InsertPet>): Promise<Pet | undefined> {
-    const [updatedPet] = await db
-      .update(pets)
-      .set(petUpdates)
-      .where(eq(pets.id, id))
-      .returning();
-    return updatedPet;
+    const [updated] = await db.update(pets).set(petUpdates).where(eq(pets.id, id)).returning();
+    return updated;
   }
 
   async deletePet(id: number): Promise<void> {
     await db.delete(pets).where(eq(pets.id, id));
   }
+
+  // ── Reminders ─────────────────────────────────────────────────────────────
 
   async getReminders(petId: number): Promise<Reminder[]> {
     return await db.select().from(reminders).where(eq(reminders.petId, petId));
@@ -71,19 +81,49 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateReminder(id: number, reminderUpdates: Partial<InsertReminder>): Promise<Reminder | undefined> {
-    const [updatedReminder] = await db
-      .update(reminders)
-      .set(reminderUpdates)
-      .where(eq(reminders.id, id))
-      .returning();
-    return updatedReminder;
+    const [updated] = await db.update(reminders).set(reminderUpdates).where(eq(reminders.id, id)).returning();
+    return updated;
   }
 
   async deleteReminder(id: number): Promise<void> {
     await db.delete(reminders).where(eq(reminders.id, id));
   }
 
-  // Compatibility implementations
+  // ── Adoption Posts ─────────────────────────────────────────────────────────
+
+  async getAdoptionPosts(): Promise<AdoptionPost[]> {
+    return await db.select().from(adoptionPosts).orderBy(desc(adoptionPosts.createdAt));
+  }
+
+  async getAdoptionPost(id: number): Promise<AdoptionPost | undefined> {
+    const [post] = await db.select().from(adoptionPosts).where(eq(adoptionPosts.id, id));
+    return post;
+  }
+
+  async createAdoptionPost(post: InsertAdoptionPost): Promise<AdoptionPost> {
+    const [newPost] = await db.insert(adoptionPosts).values(post).returning();
+    return newPost;
+  }
+
+  async likeAdoptionPost(id: number): Promise<AdoptionPost | undefined> {
+    const post = await this.getAdoptionPost(id);
+    if (!post) return undefined;
+    const [updated] = await db
+      .update(adoptionPosts)
+      .set({ likes: post.likes + 1 })
+      .where(eq(adoptionPosts.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteAdoptionPost(id: number, sessionId: string): Promise<void> {
+    await db
+      .delete(adoptionPosts)
+      .where(and(eq(adoptionPosts.id, id), eq(adoptionPosts.sessionId, sessionId)));
+  }
+
+  // ── Compatibility aliases ──────────────────────────────────────────────────
+
   async getCats(sessionId: string) { return this.getPets(sessionId); }
   async getCat(id: number) { return this.getPet(id); }
   async createCat(cat: InsertPet) { return this.createPet(cat); }
