@@ -38,6 +38,18 @@ export function Layout({ children, showNav = true }: LayoutProps) {
                 </div>
               </Link>
 
+              <Link href="/add-cat">
+                <div
+                  data-testid="nav-add"
+                  className="flex flex-col items-center justify-center -mt-8"
+                >
+                  <div className="w-14 h-14 bg-gradient-to-tr from-primary to-primary/80 rounded-full shadow-lg shadow-primary/30 flex items-center justify-center text-white hover:scale-105 active:scale-95 transition-transform">
+                    <Plus className="w-7 h-7" />
+                  </div>
+                  <span className="text-[10px] font-bold tracking-wide mt-1 text-muted-foreground">Add</span>
+                </div>
+              </Link>
+
               <Link href="/shop">
                 <div
                   data-testid="nav-shop"
@@ -50,18 +62,6 @@ export function Layout({ children, showNav = true }: LayoutProps) {
                 >
                   <ShoppingBag className={cn("w-6 h-6", location.startsWith("/shop") && "fill-current")} />
                   <span className="text-[10px] font-bold tracking-wide">Shop</span>
-                </div>
-              </Link>
-
-              <Link href="/add-cat">
-                <div
-                  data-testid="nav-add"
-                  className="flex flex-col items-center justify-center -mt-8"
-                >
-                  <div className="w-14 h-14 bg-gradient-to-tr from-primary to-primary/80 rounded-full shadow-lg shadow-primary/30 flex items-center justify-center text-white hover:scale-105 active:scale-95 transition-transform">
-                    <Plus className="w-7 h-7" />
-                  </div>
-                  <span className="text-[10px] font-bold tracking-wide mt-1 text-muted-foreground">Add</span>
                 </div>
               </Link>
 
