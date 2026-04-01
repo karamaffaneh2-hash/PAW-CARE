@@ -57,8 +57,8 @@ interface Review {
 interface Store {
   id: number;
   name: string;
+  city: string;
   address: string;
-  distance: string;
   hours: string;
   rating: number;
   phone: string;
@@ -74,17 +74,64 @@ interface CartItem {
 // ─── Static Data ──────────────────────────────────────────────────────────────
 
 const STORES: Store[] = [
+  // ── Amman ──────────────────────────────────────────────────────────────
   {
-    id: 1, name: "Pet Zone Jordan", address: "City Mall, Airport Road, Amman", distance: "2.1 km",
-    hours: "10am–10pm", rating: 4.8, phone: "+962 6 551 7000", lat: 31.9637, lng: 35.9637
+    id: 1, name: "Pet Zone Jordan", city: "Amman",
+    address: "City Mall, Airport Road, Amman",
+    hours: "10am–10pm", rating: 4.8, phone: "+962 6 551 7000",
+    lat: 31.9637, lng: 35.9637
   },
   {
-    id: 2, name: "Petco Jordan", address: "Abdali Mall, King Hussein St, Amman", distance: "3.5 km",
-    hours: "9am–9pm", rating: 4.6, phone: "+962 6 460 2200", lat: 31.9769, lng: 35.9175
+    id: 2, name: "Petco Jordan", city: "Amman",
+    address: "Abdali Mall, King Hussein St, Amman",
+    hours: "9am–9pm", rating: 4.6, phone: "+962 6 460 2200",
+    lat: 31.9769, lng: 35.9175
   },
   {
-    id: 3, name: "Pawsome Pet Store", address: "Sweifieh Village, Sweifieh, Amman", distance: "4.8 km",
-    hours: "10am–8pm", rating: 4.5, phone: "+962 6 581 3300", lat: 31.9571, lng: 35.8828
+    id: 3, name: "Pawsome Pet Store", city: "Amman",
+    address: "Sweifieh Village, Sweifieh, Amman",
+    hours: "10am–8pm", rating: 4.5, phone: "+962 6 581 3300",
+    lat: 31.9571, lng: 35.8828
+  },
+  {
+    id: 4, name: "Animal House Jordan", city: "Amman",
+    address: "Mecca Mall, Wadi Saqra St, Amman",
+    hours: "10am–10pm", rating: 4.4, phone: "+962 6 552 8800",
+    lat: 31.9480, lng: 35.8761
+  },
+  // ── Irbid ───────────────────────────────────────────────────────────────
+  {
+    id: 5, name: "Pet Zone — Irbid", city: "Irbid",
+    address: "Irbid Mall, University St, Irbid",
+    hours: "10am–9pm", rating: 4.7, phone: "+962 2 724 5555",
+    lat: 32.5588, lng: 35.8509
+  },
+  {
+    id: 6, name: "Pets Corner Irbid", city: "Irbid",
+    address: "Prince Hassan St, Downtown Irbid",
+    hours: "9am–8pm", rating: 4.3, phone: "+962 2 721 3344",
+    lat: 32.5503, lng: 35.8444
+  },
+  // ── Zarqa ───────────────────────────────────────────────────────────────
+  {
+    id: 7, name: "Happy Animals Pet Shop", city: "Zarqa",
+    address: "King Talal St, Zarqa",
+    hours: "9am–8pm", rating: 4.2, phone: "+962 5 382 1111",
+    lat: 32.0729, lng: 36.0878
+  },
+  // ── Aqaba ───────────────────────────────────────────────────────────────
+  {
+    id: 8, name: "Aqaba Pets & Aquarium", city: "Aqaba",
+    address: "An-Nahda St, Aqaba",
+    hours: "9am–9pm", rating: 4.5, phone: "+962 3 201 5544",
+    lat: 29.5310, lng: 35.0069
+  },
+  // ── Salt ────────────────────────────────────────────────────────────────
+  {
+    id: 9, name: "Al-Bireh Pet Shop", city: "Salt",
+    address: "City Centre, As-Salt",
+    hours: "9am–7pm", rating: 4.1, phone: "+962 5 355 2233",
+    lat: 32.0392, lng: 35.7278
   },
 ];
 
@@ -796,33 +843,63 @@ function AiPicksView({ pets, recommendations, loading, selectedPetId, onSelectPe
 
 // ─── Stores View ──────────────────────────────────────────────────────────────
 
+const CITIES = ["All", "Amman", "Irbid", "Zarqa", "Aqaba", "Salt"];
+
 function StoresView({ stores }: { stores: Store[] }) {
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
+  const [selectedCity, setSelectedCity] = useState("All");
+
+  const filtered = selectedCity === "All" ? stores : stores.filter(s => s.city === selectedCity);
 
   return (
-    <div className="px-6 pt-4">
-      {/* Map iframe using OpenStreetMap */}
-      <div className="rounded-3xl overflow-hidden border border-neutral-100 shadow-md mb-6 h-52">
+    <div className="px-6 pt-4 pb-8">
+      {/* Map — covers all of Jordan */}
+      <div className="rounded-3xl overflow-hidden border border-neutral-100 shadow-md mb-5 h-48">
         <iframe
-          title="Nearby Pet Stores Map"
+          title="Pet Stores in Jordan"
           width="100%"
           height="100%"
           frameBorder="0"
           scrolling="no"
-          src={`https://www.openstreetmap.org/export/embed.html?bbox=35.88%2C31.94%2C35.93%2C31.97&layer=mapnik`}
+          src="https://www.openstreetmap.org/export/embed.html?bbox=34.9%2C29.2%2C39.3%2C33.4&layer=mapnik"
           className="w-full h-full"
         />
       </div>
 
-      <h2 className="font-display font-bold text-foreground mb-4">Pet Shops in Amman</h2>
+      {/* City filter pills */}
+      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-3 mb-2">
+        {CITIES.map(city => (
+          <button
+            key={city}
+            data-testid={`filter-city-${city}`}
+            onClick={() => { setSelectedCity(city); setSelectedStore(null); }}
+            className={cn(
+              "flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all border",
+              selectedCity === city
+                ? "bg-primary text-white border-primary shadow-md"
+                : "bg-white text-muted-foreground border-neutral-200 hover:border-neutral-300"
+            )}
+          >
+            {city}
+          </button>
+        ))}
+      </div>
 
-      <div className="space-y-4">
-        {stores.map(store => (
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="font-display font-bold text-foreground">
+          Pet Shops in Jordan
+        </h2>
+        <span className="text-xs font-bold text-muted-foreground">{filtered.length} stores</span>
+      </div>
+
+      <div className="space-y-3">
+        {filtered.map((store, idx) => (
           <motion.div
             key={store.id}
             data-testid={`card-store-${store.id}`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: idx * 0.04 }}
             onClick={() => setSelectedStore(selectedStore?.id === store.id ? null : store)}
             className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 cursor-pointer hover:border-primary/20 transition-all"
           >
@@ -832,15 +909,17 @@ function StoresView({ stores }: { stores: Store[] }) {
                   <Store className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-foreground">{store.name}</h3>
-                  <p className="text-xs text-muted-foreground">{store.address}</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-xs font-bold text-primary">{store.distance}</span>
-                    <span className="text-xs text-muted-foreground">• {store.hours}</span>
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <h3 className="font-bold text-sm text-foreground">{store.name}</h3>
+                    <span className="text-[10px] font-bold bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">
+                      {store.city}
+                    </span>
                   </div>
+                  <p className="text-xs text-muted-foreground">{store.address}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{store.hours}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-1 flex-shrink-0">
+              <div className="flex items-center gap-1 flex-shrink-0 mt-0.5">
                 <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
                 <span className="text-xs font-bold">{store.rating}</span>
               </div>
@@ -859,7 +938,13 @@ function StoresView({ stores }: { stores: Store[] }) {
                     <Button
                       size="sm"
                       className="h-8 rounded-full text-xs font-bold"
-                      onClick={() => window.open(`https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}&destination_place_name=${encodeURIComponent(store.name)}`, "_blank")}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        window.open(
+                          `https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}&destination_place_name=${encodeURIComponent(store.name)}`,
+                          "_blank"
+                        );
+                      }}
                     >
                       Get Directions
                     </Button>
