@@ -39,6 +39,7 @@ export const adoptionPosts = pgTable("adoption_posts", {
   description: text("description").notNull(),
   contactPhone: text("contact_phone").notNull(),
   emoji: text("emoji").notNull().default("🐾"),
+  photo: text("photo"),
   likes: integer("likes").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow(),
 });
