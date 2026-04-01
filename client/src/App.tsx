@@ -9,7 +9,6 @@ import CatDashboard from "@/pages/CatDashboard";
 import CatForm from "@/pages/CatForm";
 import ReminderForm from "@/pages/ReminderForm";
 import Shop from "@/pages/Shop";
-import Stickers from "@/pages/Stickers";
 import NotFound from "@/pages/not-found";
 import { ReminderManager } from "@/components/ReminderManager";
 
@@ -22,7 +21,6 @@ function Router() {
       <Route path="/cat/:id/edit" component={CatForm} />
       <Route path="/cat/:catId/add-reminder" component={ReminderForm} />
       <Route path="/shop" component={Shop} />
-      <Route path="/stickers" component={Stickers} />
       
       {/* Fallback to 404 */}
       <Route component={NotFound} />
