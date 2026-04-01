@@ -75,23 +75,23 @@ interface CartItem {
 
 const STORES: Store[] = [
   {
-    id: 1, name: "PetWorld Superstore", address: "123 Main St", distance: "0.3 mi",
-    hours: "8am–9pm", rating: 4.8, phone: "(555) 100-2000", lat: 40.7128, lng: -74.006
+    id: 1, name: "Jordan Store — Main Branch", address: "12 Al-Madinah St, Amman", distance: "0.3 km",
+    hours: "9am–10pm", rating: 4.9, phone: "+962 6 100 2000", lat: 31.9539, lng: 35.9106
   },
   {
-    id: 2, name: "FurEver Friends", address: "456 Oak Ave", distance: "0.7 mi",
-    hours: "9am–8pm", rating: 4.5, phone: "(555) 200-3000", lat: 40.715, lng: -74.01
+    id: 2, name: "Jordan Store — Downtown", address: "47 Rainbow St, Amman", distance: "1.2 km",
+    hours: "9am–9pm", rating: 4.7, phone: "+962 6 200 3000", lat: 31.9497, lng: 35.9246
   },
   {
-    id: 3, name: "Happy Paws", address: "789 Elm Blvd", distance: "1.1 mi",
-    hours: "10am–7pm", rating: 4.3, phone: "(555) 300-4000", lat: 40.71, lng: -74.005
+    id: 3, name: "Jordan Store — Abdoun", address: "8 Abdoun Circle, Amman", distance: "2.4 km",
+    hours: "10am–8pm", rating: 4.6, phone: "+962 6 300 4000", lat: 31.9571, lng: 35.8828
   },
 ];
 
 const PRODUCTS: Product[] = [
   {
     id: 1, name: "Royal Canin Adult Dry Food", description: "Complete nutrition for adult cats with optimal digestive health formula.",
-    price: 28.99, rating: 4.8, category: "Food", petTypes: ["cat"], store: "PetWorld Superstore", storeId: 1,
+    price: 28.99, rating: 4.8, category: "Food", petTypes: ["cat"], store: "Jordan Store — Main Branch", storeId: 1,
     image: "🍖", badge: "Best Seller", inStock: true,
     reviews: [
       { id: 1, author: "Sarah M.", rating: 5, comment: "My cat absolutely loves this! Great quality.", date: "Mar 2026" },
@@ -101,7 +101,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 2, name: "Interactive Laser Toy", description: "Automatic rotating laser pointer with 5 speed settings and auto shut-off.",
-    price: 19.99, rating: 4.6, category: "Toys", petTypes: ["cat", "dog"], store: "FurEver Friends", storeId: 2,
+    price: 19.99, rating: 4.6, category: "Toys", petTypes: ["cat", "dog"], store: "Jordan Store — Downtown", storeId: 2,
     image: "🔴", badge: "Popular", inStock: true,
     reviews: [
       { id: 4, author: "Mike R.", rating: 5, comment: "My cats go absolutely crazy for this!", date: "Mar 2026" },
@@ -110,7 +110,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 3, name: "Orthopedic Memory Foam Bed", description: "Premium memory foam pet bed with washable cover. Available in 3 sizes.",
-    price: 49.99, rating: 4.9, category: "Bedding", petTypes: ["cat", "dog"], store: "PetWorld Superstore", storeId: 1,
+    price: 49.99, rating: 4.9, category: "Bedding", petTypes: ["cat", "dog"], store: "Jordan Store — Main Branch", storeId: 1,
     image: "🛏️", badge: "New", inStock: true,
     reviews: [
       { id: 6, author: "Jessica L.", rating: 5, comment: "My dog sleeps through the night now!", date: "Mar 2026" },
@@ -119,7 +119,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 4, name: "Premium Bird Seed Mix", description: "All-natural seed blend with sunflower, millet, and safflower for optimal bird health.",
-    price: 14.99, rating: 4.5, category: "Food", petTypes: ["bird"], store: "Happy Paws", storeId: 3,
+    price: 14.99, rating: 4.5, category: "Food", petTypes: ["bird"], store: "Jordan Store — Abdoun", storeId: 3,
     image: "🌾", inStock: true,
     reviews: [
       { id: 8, author: "Nina B.", rating: 5, comment: "My budgies love this blend. Fresh and fragrant.", date: "Feb 2026" },
@@ -127,7 +127,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 5, name: "Hamster Wooden Wheel 20cm", description: "Silent running wooden exercise wheel. No squeaking, smooth bearings.",
-    price: 12.99, rating: 4.7, category: "Exercise", petTypes: ["hamster"], store: "FurEver Friends", storeId: 2,
+    price: 12.99, rating: 4.7, category: "Exercise", petTypes: ["hamster"], store: "Jordan Store — Downtown", storeId: 2,
     image: "⚙️", inStock: true,
     reviews: [
       { id: 9, author: "David W.", rating: 5, comment: "Finally a silent wheel! Great quality wood.", date: "Mar 2026" },
@@ -135,7 +135,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 6, name: "Turtle Aquatic Pellets", description: "Nutritionally balanced floating pellets for aquatic turtles. Rich in vitamins and calcium.",
-    price: 9.99, rating: 4.4, category: "Food", petTypes: ["turtle"], store: "PetWorld Superstore", storeId: 1,
+    price: 9.99, rating: 4.4, category: "Food", petTypes: ["turtle"], store: "Jordan Store — Main Branch", storeId: 1,
     image: "🌿", inStock: true,
     reviews: [
       { id: 10, author: "Zoe A.", rating: 4, comment: "Good food, turtles eat it well.", date: "Jan 2026" },
@@ -143,7 +143,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 7, name: "Dog Training Treats Pack", description: "Low-calorie training treats with real chicken. Perfect bite-sized pieces for positive reinforcement.",
-    price: 11.99, rating: 4.8, category: "Treats", petTypes: ["dog"], store: "Happy Paws", storeId: 3,
+    price: 11.99, rating: 4.8, category: "Treats", petTypes: ["dog"], store: "Jordan Store — Abdoun", storeId: 3,
     image: "🐾", badge: "Best Seller", inStock: true,
     reviews: [
       { id: 11, author: "Ryan T.", rating: 5, comment: "Perfect for training. My dog responds so well!", date: "Mar 2026" },
@@ -152,7 +152,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 8, name: "Cat Scratching Tree Tower", description: "5-level cat condo with sisal scratching posts, perches, and dangling toys.",
-    price: 79.99, rating: 4.7, category: "Furniture", petTypes: ["cat"], store: "PetWorld Superstore", storeId: 1,
+    price: 79.99, rating: 4.7, category: "Furniture", petTypes: ["cat"], store: "Jordan Store — Main Branch", storeId: 1,
     image: "🌲", inStock: true,
     reviews: [
       { id: 13, author: "Priya S.", rating: 5, comment: "My two cats both use it constantly. Sturdy!", date: "Mar 2026" },
@@ -160,7 +160,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 9, name: "Bird Perch Swing Set", description: "Natural wood perch swing with colorful beads. Provides mental stimulation and exercise.",
-    price: 8.99, rating: 4.3, category: "Toys", petTypes: ["bird"], store: "FurEver Friends", storeId: 2,
+    price: 8.99, rating: 4.3, category: "Toys", petTypes: ["bird"], store: "Jordan Store — Downtown", storeId: 2,
     image: "🦜", inStock: true,
     reviews: [
       { id: 14, author: "Marco V.", rating: 4, comment: "Good quality wood, birds enjoy it.", date: "Feb 2026" },
@@ -168,7 +168,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 10, name: "Universal Pet Nail Clippers", description: "Professional-grade stainless steel nail clippers with safety guard. Works for cats, dogs, birds.",
-    price: 13.99, rating: 4.6, category: "Grooming", petTypes: ["cat", "dog", "bird", "hamster", "turtle"], store: "Happy Paws", storeId: 3,
+    price: 13.99, rating: 4.6, category: "Grooming", petTypes: ["cat", "dog", "bird", "hamster", "turtle"], store: "Jordan Store — Abdoun", storeId: 3,
     image: "✂️", inStock: true,
     reviews: [
       { id: 15, author: "Chen L.", rating: 5, comment: "Great clippers, very sharp and easy to use.", date: "Mar 2026" },
@@ -176,7 +176,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 11, name: "Hypoallergenic Dog Shampoo", description: "Gentle, soap-free formula for sensitive skin. Oatmeal and aloe vera enriched.",
-    price: 16.99, rating: 4.5, category: "Grooming", petTypes: ["dog"], store: "PetWorld Superstore", storeId: 1,
+    price: 16.99, rating: 4.5, category: "Grooming", petTypes: ["dog"], store: "Jordan Store — Main Branch", storeId: 1,
     image: "🧴", inStock: false,
     reviews: [
       { id: 16, author: "Fatima H.", rating: 5, comment: "No more itchy skin! This is amazing for my labrador.", date: "Feb 2026" },
@@ -184,7 +184,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 12, name: "Hamster Hideout House", description: "Cozy wooden hideout for hamsters, gerbils and mice. Natural, safe wood with easy cleaning.",
-    price: 10.99, rating: 4.8, category: "Accessories", petTypes: ["hamster"], store: "Happy Paws", storeId: 3,
+    price: 10.99, rating: 4.8, category: "Accessories", petTypes: ["hamster"], store: "Jordan Store — Abdoun", storeId: 3,
     image: "🏠", inStock: true,
     reviews: [
       { id: 17, author: "Olga N.", rating: 5, comment: "My hamster loves his little house! Excellent craftsmanship.", date: "Mar 2026" },
@@ -301,7 +301,7 @@ export default function Shop() {
         {/* Header */}
         <div className="px-6 pt-12 pb-4 bg-white sticky top-0 z-30 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-display font-black text-foreground">Pet Shop</h1>
+            <h1 className="text-2xl font-display font-black text-foreground">Jordan Store</h1>
             <button
               data-testid="cart-button"
               onClick={() => setView("cart")}
@@ -718,7 +718,7 @@ function AiPicksView({ pets, recommendations, loading, selectedPetId, onSelectPe
       <div className="bg-gradient-to-br from-violet-500/10 to-primary/5 rounded-3xl p-5 mb-6">
         <div className="flex items-center gap-2 mb-3">
           <Sparkles className="w-5 h-5 text-violet-600" />
-          <h2 className="font-display font-black text-foreground">AI Product Picks</h2>
+          <h2 className="font-display font-black text-foreground">Jordan Store Picks</h2>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
           Get personalized product recommendations based on your pet's profile.
@@ -809,12 +809,12 @@ function StoresView({ stores }: { stores: Store[] }) {
           height="100%"
           frameBorder="0"
           scrolling="no"
-          src={`https://www.openstreetmap.org/export/embed.html?bbox=-74.02%2C40.70%2C-73.99%2C40.72&layer=mapnik`}
+          src={`https://www.openstreetmap.org/export/embed.html?bbox=35.88%2C31.94%2C35.93%2C31.97&layer=mapnik`}
           className="w-full h-full"
         />
       </div>
 
-      <h2 className="font-display font-bold text-foreground mb-4">Nearby Stores</h2>
+      <h2 className="font-display font-bold text-foreground mb-4">Jordan Store Branches</h2>
 
       <div className="space-y-4">
         {stores.map(store => (
@@ -879,7 +879,7 @@ function CartView({ cart, total, onBack, onRemove, onUpdateQty }: {
   const { toast } = useToast();
 
   const handleCheckout = () => {
-    toast({ title: "Order placed!", description: "Thank you for your purchase! 🎉" });
+    toast({ title: "Order placed!", description: "Thank you for shopping at Jordan Store!" });
   };
 
   return (
