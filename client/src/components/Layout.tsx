@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, Plus, ShoppingBag, Smile } from "lucide-react";
+import { Home, Plus, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
@@ -65,20 +65,6 @@ export function Layout({ children, showNav = true }: LayoutProps) {
                 </div>
               </Link>
 
-              <Link href="/stickers">
-                <div
-                  data-testid="nav-stickers"
-                  className={cn(
-                    "flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300",
-                    location.startsWith("/stickers")
-                      ? "text-primary"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  <Smile className={cn("w-6 h-6", location.startsWith("/stickers") && "fill-current")} />
-                  <span className="text-[10px] font-bold tracking-wide">Stickers</span>
-                </div>
-              </Link>
 
             </div>
           </div>
