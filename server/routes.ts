@@ -3,7 +3,7 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
-import { insertPetSchema, insertReminderSchema } from "@shared/schema";
+import { insertPetSchema, insertReminderSchema, insertAdoptionPostSchema } from "@shared/schema";
 import OpenAI from "openai";
 
 const openai = new OpenAI({
@@ -240,8 +240,41 @@ export async function registerRoutes(
     res.json(updatedReminder);
   });
 
-  // Backward compatibility routes for old 'cats' paths if needed
-  // (Assuming api.pets and api.cats share paths but different keys in shared/routes.ts)
-  
+  // --- ADOPTION POST ROUTES ---
+
+  app.get("/api/adoption", async (req, res) => {
+    const posts = await storage.getAdoptionPosts();
+    res.json(posts);
+  });
+
+  app.post("/api/adoption", async (req, res) => {
+    try {
+      const input = insertAdoptionPostSchema.omit({ sessionId: true }).parse(req.body);
+      const post = await storage.createAdoptionPost({
+        ...input,
+        sessionId: req.sessionID,
+      });
+      res.status(201).json(post);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
+  app.patch("/api/adoption/:id/like", async (req, res) => {
+    const id = Number(req.params.id);
+    const post = await storage.likeAdoptionPost(id);
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    res.json(post);
+  });
+
+  app.delete("/api/adoption/:id", async (req, res) => {
+    const id = Number(req.params.id);
+    await storage.deleteAdoptionPost(id, req.sessionID);
+    res.status(204).send();
+  });
+
   return httpServer;
 }
