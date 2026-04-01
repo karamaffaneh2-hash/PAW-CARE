@@ -856,7 +856,11 @@ function StoresView({ stores }: { stores: Store[] }) {
                 >
                   <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center justify-between">
                     <span className="text-xs font-bold text-muted-foreground">{store.phone}</span>
-                    <Button size="sm" className="h-8 rounded-full text-xs font-bold">
+                    <Button
+                      size="sm"
+                      className="h-8 rounded-full text-xs font-bold"
+                      onClick={() => window.open(`https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}&destination_place_name=${encodeURIComponent(store.name)}`, "_blank")}
+                    >
                       Get Directions
                     </Button>
                   </div>
