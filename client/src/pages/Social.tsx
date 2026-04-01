@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { motion, AnimatePresence } from "framer-motion";
@@ -31,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Heart, Share2, Plus, MapPin, Phone, Clock, PawPrint, Trash2 } from "lucide-react";
+import { Heart, Share2, Plus, MapPin, Phone, Clock, Trash2, Camera, ImagePlus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AdoptionPost } from "@shared/schema";
 
@@ -67,6 +67,7 @@ const postSchema = z.object({
   description:  z.string().min(10, "Write at least 10 characters"),
   contactPhone: z.string().min(7, "Enter a valid phone number"),
   emoji:        z.string().default("🐾"),
+  photo:        z.string().optional(),
 });
 
 type PostFormValues = z.infer<typeof postSchema>;
@@ -77,10 +78,79 @@ function timeAgo(dateVal: string | Date | null | undefined): string {
   if (!dateVal) return "";
   const date = typeof dateVal === "string" ? new Date(dateVal) : dateVal;
   const diff = (Date.now() - date.getTime()) / 1000;
-  if (diff < 60)   return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 60)    return "just now";
+  if (diff < 3600)  return `${Math.floor(diff / 60)}m ago`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
   return `${Math.floor(diff / 86400)}d ago`;
+}
+
+// ─── Photo Picker ─────────────────────────────────────────────────────────────
+
+function PhotoPicker({
+  value,
+  onChange,
+}: {
+  value?: string;
+  onChange: (dataUrl: string | undefined) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = e => onChange(e.target?.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div className="space-y-2">
+      {value ? (
+        <div className="relative w-full h-44 rounded-2xl overflow-hidden border border-neutral-200">
+          <img src={value} alt="Pet photo" className="w-full h-full object-cover" />
+          <button
+            type="button"
+            data-testid="btn-remove-photo"
+            onClick={() => onChange(undefined)}
+            className="absolute top-2 right-2 w-7 h-7 bg-black/60 rounded-full flex items-center justify-center text-white"
+          >
+            <X className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            data-testid="btn-change-photo"
+            onClick={() => inputRef.current?.click()}
+            className="absolute bottom-2 right-2 flex items-center gap-1.5 bg-black/60 text-white text-xs font-bold px-3 py-1.5 rounded-full"
+          >
+            <Camera className="w-3.5 h-3.5" />
+            Change
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          data-testid="btn-add-photo"
+          onClick={() => inputRef.current?.click()}
+          className="w-full h-36 rounded-2xl border-2 border-dashed border-neutral-300 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:border-primary hover:text-primary transition-colors bg-neutral-50"
+        >
+          <ImagePlus className="w-7 h-7" />
+          <span className="text-sm font-bold">Add a photo</span>
+          <span className="text-xs">Tap to upload from your device</span>
+        </button>
+      )}
+
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        data-testid="input-photo-file"
+        onChange={e => {
+          const file = e.target.files?.[0];
+          if (file) handleFile(file);
+          e.target.value = "";
+        }}
+      />
+    </div>
+  );
 }
 
 // ─── Adoption Post Card ────────────────────────────────────────────────────────
@@ -104,9 +174,7 @@ function AdoptionCard({
   const handleShare = async () => {
     const text = `${emojiFor(post.petType)} ${post.petName} is looking for a home!\n📍 ${post.location} | ${post.ageText}\n\n${post.description}\n\nContact: ${post.contactPhone}`;
     if (navigator.share) {
-      try {
-        await navigator.share({ title: `Adopt ${post.petName}`, text });
-      } catch {}
+      try { await navigator.share({ title: `Adopt ${post.petName}`, text }); } catch {}
     } else {
       navigator.clipboard.writeText(text);
       setSharing(true);
@@ -121,11 +189,32 @@ function AdoptionCard({
       animate={{ opacity: 1, y: 0 }}
       className="bg-white rounded-3xl border border-neutral-100 shadow-sm overflow-hidden"
     >
+      {/* Photo banner (if provided) */}
+      {post.photo && (
+        <div className="w-full h-52 bg-neutral-100 overflow-hidden">
+          <img
+            src={post.photo}
+            alt={`Photo of ${post.petName}`}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-start gap-3 p-4 pb-3">
-        <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-2xl flex-shrink-0">
-          {emojiFor(post.petType)}
-        </div>
+        {/* Emoji badge — shown when no photo, or always as an overlay icon */}
+        {!post.photo && (
+          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-2xl flex-shrink-0">
+            {emojiFor(post.petType)}
+          </div>
+        )}
+
+        {post.photo && (
+          <div className="w-10 h-10 -mt-7 ml-1 rounded-xl bg-white border-2 border-white shadow flex items-center justify-center text-xl flex-shrink-0 z-10 relative">
+            {emojiFor(post.petType)}
+          </div>
+        )}
+
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="font-bold text-foreground text-base leading-tight">{post.petName}</h3>
@@ -145,11 +234,12 @@ function AdoptionCard({
             </span>
           </div>
         </div>
+
         {isOwn && (
           <button
             data-testid={`btn-delete-post-${post.id}`}
             onClick={() => onDelete(post.id)}
-            className="text-muted-foreground hover:text-red-500 transition-colors p-1"
+            className="text-muted-foreground hover:text-red-500 transition-colors p-1 flex-shrink-0"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -166,7 +256,7 @@ function AdoptionCard({
         <span className="text-xs text-muted-foreground ml-auto">Posted by {post.posterName}</span>
       </div>
 
-      {/* Footer bar */}
+      {/* Footer */}
       <div className="border-t border-neutral-100 px-4 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <button
@@ -178,7 +268,7 @@ function AdoptionCard({
             )}
           >
             <Heart className={cn("w-4 h-4 transition-all", liked && "fill-red-500 scale-110")} />
-            {post.likes + (liked ? 0 : 0)}
+            {post.likes}
           </button>
 
           <button
@@ -216,7 +306,8 @@ function NewPostSheet({
     resolver: zodResolver(postSchema),
     defaultValues: {
       posterName: "", petName: "", petType: "cat", breed: "",
-      ageText: "", location: "", description: "", contactPhone: "", emoji: "🐾",
+      ageText: "", location: "", description: "", contactPhone: "",
+      emoji: "🐾", photo: "",
     },
   });
 
@@ -236,13 +327,12 @@ function NewPostSheet({
   const petType = form.watch("petType");
 
   const onSubmit = (data: PostFormValues) => {
-    const emoji = emojiFor(data.petType);
-    mutation.mutate({ ...data, emoji });
+    mutation.mutate({ ...data, emoji: emojiFor(data.petType) });
   };
 
   return (
     <Sheet open={open} onOpenChange={v => !v && onClose()}>
-      <SheetContent side="bottom" className="rounded-t-3xl max-h-[90vh] overflow-y-auto">
+      <SheetContent side="bottom" className="rounded-t-3xl max-h-[92vh] overflow-y-auto">
         <SheetHeader className="mb-4">
           <SheetTitle className="font-display font-black text-xl">Post for Adoption</SheetTitle>
           <p className="text-sm text-muted-foreground">Share your pet's story and find them a loving home</p>
@@ -250,6 +340,21 @@ function NewPostSheet({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pb-8">
+
+            {/* Photo upload */}
+            <FormField control={form.control} name="photo" render={({ field }) => (
+              <FormItem>
+                <FormLabel>Pet Photo <span className="text-muted-foreground font-normal">(optional)</span></FormLabel>
+                <FormControl>
+                  <PhotoPicker
+                    value={field.value || undefined}
+                    onChange={val => field.onChange(val ?? "")}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+
             {/* Pet type */}
             <FormField control={form.control} name="petType" render={({ field }) => (
               <FormItem>
@@ -276,7 +381,7 @@ function NewPostSheet({
               </FormItem>
             )} />
 
-            {/* Two-column: pet name + age */}
+            {/* Pet name + age */}
             <div className="grid grid-cols-2 gap-3">
               <FormField control={form.control} name="petName" render={({ field }) => (
                 <FormItem>
@@ -418,7 +523,7 @@ export default function Social() {
   });
 
   const handleLike = (id: number) => {
-    if (likedIds.has(id)) return; // prevent double-like
+    if (likedIds.has(id)) return;
     setLikedIds(prev => new Set([...prev, id]));
     likeMutation.mutate(id);
   };
