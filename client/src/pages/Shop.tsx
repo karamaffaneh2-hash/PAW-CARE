@@ -1,13 +1,13 @@
 import { useState, useMemo } from "react";
-import { Layout, PageHeader } from "@/components/Layout";
+import { Layout } from "@/components/Layout";
 import { usePets } from "@/hooks/use-cats";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
   ShoppingCart, Search, Star, Heart, MapPin, Sparkles, X,
-  SlidersHorizontal, ChevronDown, Cat, Dog, Bird, Mouse, Turtle,
-  Package, Minus, Plus, ShoppingBag, ArrowLeft, Loader2, Store
+  SlidersHorizontal, Plus, ShoppingBag, ArrowLeft, Loader2,
+  Store as StoreIcon, Package, Minus, ChevronRight, Phone, Clock,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -64,6 +64,8 @@ interface Store {
   phone: string;
   lat: number;
   lng: number;
+  description: string;
+  logo: string;
 }
 
 interface CartItem {
@@ -74,72 +76,86 @@ interface CartItem {
 // ─── Static Data ──────────────────────────────────────────────────────────────
 
 const STORES: Store[] = [
-  // ── Amman ──────────────────────────────────────────────────────────────
   {
     id: 1, name: "Pet Zone Jordan", city: "Amman",
     address: "City Mall, Airport Road, Amman",
     hours: "10am–10pm", rating: 4.8, phone: "+962 6 551 7000",
-    lat: 31.9637, lng: 35.9637
+    lat: 31.9637, lng: 35.9637,
+    description: "Amman's largest pet store — premium food, accessories & vet consultations.",
+    logo: "🐾",
   },
   {
     id: 2, name: "Petco Jordan", city: "Amman",
     address: "Abdali Mall, King Hussein St, Amman",
     hours: "9am–9pm", rating: 4.6, phone: "+962 6 460 2200",
-    lat: 31.9769, lng: 35.9175
+    lat: 31.9769, lng: 35.9175,
+    description: "International pet brand bringing global quality products to Jordan.",
+    logo: "🛒",
   },
   {
     id: 3, name: "Pawsome Pet Store", city: "Amman",
     address: "Sweifieh Village, Sweifieh, Amman",
     hours: "10am–8pm", rating: 4.5, phone: "+962 6 581 3300",
-    lat: 31.9571, lng: 35.8828
+    lat: 31.9571, lng: 35.8828,
+    description: "Boutique shop specialising in natural & organic pet products.",
+    logo: "🐶",
   },
   {
     id: 4, name: "Animal House Jordan", city: "Amman",
     address: "Mecca Mall, Wadi Saqra St, Amman",
     hours: "10am–10pm", rating: 4.4, phone: "+962 6 552 8800",
-    lat: 31.9480, lng: 35.8761
+    lat: 31.9480, lng: 35.8761,
+    description: "Full-service pet centre with grooming, boarding & a wide range of supplies.",
+    logo: "🏠",
   },
-  // ── Irbid ───────────────────────────────────────────────────────────────
   {
     id: 5, name: "Pet Zone — Irbid", city: "Irbid",
     address: "Irbid Mall, University St, Irbid",
     hours: "10am–9pm", rating: 4.7, phone: "+962 2 724 5555",
-    lat: 32.5588, lng: 35.8509
+    lat: 32.5588, lng: 35.8509,
+    description: "Northern Jordan's go-to destination for all pet food and accessories.",
+    logo: "🐾",
   },
   {
     id: 6, name: "Pets Corner Irbid", city: "Irbid",
     address: "Prince Hassan St, Downtown Irbid",
     hours: "9am–8pm", rating: 4.3, phone: "+962 2 721 3344",
-    lat: 32.5503, lng: 35.8444
+    lat: 32.5503, lng: 35.8444,
+    description: "Friendly local shop with knowledgeable staff and expert pet care advice.",
+    logo: "🐱",
   },
-  // ── Zarqa ───────────────────────────────────────────────────────────────
   {
     id: 7, name: "Happy Animals Pet Shop", city: "Zarqa",
     address: "King Talal St, Zarqa",
     hours: "9am–8pm", rating: 4.2, phone: "+962 5 382 1111",
-    lat: 32.0729, lng: 36.0878
+    lat: 32.0729, lng: 36.0878,
+    description: "Quality pet supplies at great everyday prices in the heart of Zarqa.",
+    logo: "😊",
   },
-  // ── Aqaba ───────────────────────────────────────────────────────────────
   {
     id: 8, name: "Aqaba Pets & Aquarium", city: "Aqaba",
     address: "An-Nahda St, Aqaba",
     hours: "9am–9pm", rating: 4.5, phone: "+962 3 201 5544",
-    lat: 29.5310, lng: 35.0069
+    lat: 29.5310, lng: 35.0069,
+    description: "Specialists in tropical fish, aquariums, exotic birds & marine pets.",
+    logo: "🐠",
   },
-  // ── Salt ────────────────────────────────────────────────────────────────
   {
     id: 9, name: "Al-Bireh Pet Shop", city: "Salt",
     address: "City Centre, As-Salt",
     hours: "9am–7pm", rating: 4.1, phone: "+962 5 355 2233",
-    lat: 32.0392, lng: 35.7278
+    lat: 32.0392, lng: 35.7278,
+    description: "Salt's trusted family pet store — serving the community since 2010.",
+    logo: "🌿",
   },
 ];
 
 const PRODUCTS: Product[] = [
   {
-    id: 1, name: "Royal Canin Adult Dry Food", description: "Complete nutrition for adult cats with optimal digestive health formula.",
-    price: 28.99, rating: 4.8, category: "Food", petTypes: ["cat"], store: "Pet Zone Jordan", storeId: 1,
-    image: "🍖", badge: "Best Seller", inStock: true,
+    id: 1, name: "Royal Canin Adult Dry Food",
+    description: "Complete nutrition for adult cats with optimal digestive health formula.",
+    price: 28.99, rating: 4.8, category: "Food", petTypes: ["cat"],
+    store: "Pet Zone Jordan", storeId: 1, image: "🍖", badge: "Best Seller", inStock: true,
     reviews: [
       { id: 1, author: "Sarah M.", rating: 5, comment: "My cat absolutely loves this! Great quality.", date: "Mar 2026" },
       { id: 2, author: "Tom K.", rating: 5, comment: "Best cat food I've found. Shinier coat after 2 weeks.", date: "Feb 2026" },
@@ -147,92 +163,103 @@ const PRODUCTS: Product[] = [
     ]
   },
   {
-    id: 2, name: "Interactive Laser Toy", description: "Automatic rotating laser pointer with 5 speed settings and auto shut-off.",
-    price: 19.99, rating: 4.6, category: "Toys", petTypes: ["cat", "dog"], store: "Petco Jordan", storeId: 2,
-    image: "🔴", badge: "Popular", inStock: true,
+    id: 2, name: "Interactive Laser Toy",
+    description: "Automatic rotating laser pointer with 5 speed settings and auto shut-off.",
+    price: 19.99, rating: 4.6, category: "Toys", petTypes: ["cat", "dog"],
+    store: "Petco Jordan", storeId: 2, image: "🔴", badge: "Popular", inStock: true,
     reviews: [
       { id: 4, author: "Mike R.", rating: 5, comment: "My cats go absolutely crazy for this!", date: "Mar 2026" },
       { id: 5, author: "Amy S.", rating: 4, comment: "Works great, battery life could be better.", date: "Jan 2026" },
     ]
   },
   {
-    id: 3, name: "Orthopedic Memory Foam Bed", description: "Premium memory foam pet bed with washable cover. Available in 3 sizes.",
-    price: 49.99, rating: 4.9, category: "Bedding", petTypes: ["cat", "dog"], store: "Pet Zone Jordan", storeId: 1,
-    image: "🛏️", badge: "New", inStock: true,
+    id: 3, name: "Orthopedic Memory Foam Bed",
+    description: "Premium memory foam pet bed with washable cover. Available in 3 sizes.",
+    price: 49.99, rating: 4.9, category: "Bedding", petTypes: ["cat", "dog"],
+    store: "Pet Zone Jordan", storeId: 1, image: "🛏️", badge: "New", inStock: true,
     reviews: [
       { id: 6, author: "Jessica L.", rating: 5, comment: "My dog sleeps through the night now!", date: "Mar 2026" },
       { id: 7, author: "Carlos M.", rating: 5, comment: "Perfect size and so soft. Great purchase.", date: "Mar 2026" },
     ]
   },
   {
-    id: 4, name: "Premium Bird Seed Mix", description: "All-natural seed blend with sunflower, millet, and safflower for optimal bird health.",
-    price: 14.99, rating: 4.5, category: "Food", petTypes: ["bird"], store: "Pawsome Pet Store", storeId: 3,
-    image: "🌾", inStock: true,
+    id: 4, name: "Premium Bird Seed Mix",
+    description: "All-natural seed blend with sunflower, millet, and safflower for optimal bird health.",
+    price: 14.99, rating: 4.5, category: "Food", petTypes: ["bird"],
+    store: "Pawsome Pet Store", storeId: 3, image: "🌾", inStock: true,
     reviews: [
       { id: 8, author: "Nina B.", rating: 5, comment: "My budgies love this blend. Fresh and fragrant.", date: "Feb 2026" },
     ]
   },
   {
-    id: 5, name: "Hamster Wooden Wheel 20cm", description: "Silent running wooden exercise wheel. No squeaking, smooth bearings.",
-    price: 12.99, rating: 4.7, category: "Exercise", petTypes: ["hamster"], store: "Petco Jordan", storeId: 2,
-    image: "⚙️", inStock: true,
+    id: 5, name: "Hamster Wooden Wheel 20cm",
+    description: "Silent running wooden exercise wheel. No squeaking, smooth bearings.",
+    price: 12.99, rating: 4.7, category: "Exercise", petTypes: ["hamster"],
+    store: "Petco Jordan", storeId: 2, image: "⚙️", inStock: true,
     reviews: [
       { id: 9, author: "David W.", rating: 5, comment: "Finally a silent wheel! Great quality wood.", date: "Mar 2026" },
     ]
   },
   {
-    id: 6, name: "Turtle Aquatic Pellets", description: "Nutritionally balanced floating pellets for aquatic turtles. Rich in vitamins and calcium.",
-    price: 9.99, rating: 4.4, category: "Food", petTypes: ["turtle"], store: "Pet Zone Jordan", storeId: 1,
-    image: "🌿", inStock: true,
+    id: 6, name: "Turtle Aquatic Pellets",
+    description: "Nutritionally balanced floating pellets for aquatic turtles. Rich in vitamins and calcium.",
+    price: 9.99, rating: 4.4, category: "Food", petTypes: ["turtle"],
+    store: "Pet Zone Jordan", storeId: 1, image: "🌿", inStock: true,
     reviews: [
       { id: 10, author: "Zoe A.", rating: 4, comment: "Good food, turtles eat it well.", date: "Jan 2026" },
     ]
   },
   {
-    id: 7, name: "Dog Training Treats Pack", description: "Low-calorie training treats with real chicken. Perfect bite-sized pieces for positive reinforcement.",
-    price: 11.99, rating: 4.8, category: "Treats", petTypes: ["dog"], store: "Pawsome Pet Store", storeId: 3,
-    image: "🐾", badge: "Best Seller", inStock: true,
+    id: 7, name: "Dog Training Treats Pack",
+    description: "Low-calorie training treats with real chicken. Perfect bite-sized pieces for positive reinforcement.",
+    price: 11.99, rating: 4.8, category: "Treats", petTypes: ["dog"],
+    store: "Pawsome Pet Store", storeId: 3, image: "🐾", badge: "Best Seller", inStock: true,
     reviews: [
       { id: 11, author: "Ryan T.", rating: 5, comment: "Perfect for training. My dog responds so well!", date: "Mar 2026" },
       { id: 12, author: "Julia K.", rating: 5, comment: "Great value and my pup loves them.", date: "Feb 2026" },
     ]
   },
   {
-    id: 8, name: "Cat Scratching Tree Tower", description: "5-level cat condo with sisal scratching posts, perches, and dangling toys.",
-    price: 79.99, rating: 4.7, category: "Furniture", petTypes: ["cat"], store: "Pet Zone Jordan", storeId: 1,
-    image: "🌲", inStock: true,
+    id: 8, name: "Cat Scratching Tree Tower",
+    description: "5-level cat condo with sisal scratching posts, perches, and dangling toys.",
+    price: 79.99, rating: 4.7, category: "Furniture", petTypes: ["cat"],
+    store: "Pet Zone Jordan", storeId: 1, image: "🌲", inStock: true,
     reviews: [
       { id: 13, author: "Priya S.", rating: 5, comment: "My two cats both use it constantly. Sturdy!", date: "Mar 2026" },
     ]
   },
   {
-    id: 9, name: "Bird Perch Swing Set", description: "Natural wood perch swing with colorful beads. Provides mental stimulation and exercise.",
-    price: 8.99, rating: 4.3, category: "Toys", petTypes: ["bird"], store: "Petco Jordan", storeId: 2,
-    image: "🦜", inStock: true,
+    id: 9, name: "Bird Perch Swing Set",
+    description: "Natural wood perch swing with colorful beads. Provides mental stimulation and exercise.",
+    price: 8.99, rating: 4.3, category: "Toys", petTypes: ["bird"],
+    store: "Petco Jordan", storeId: 2, image: "🦜", inStock: true,
     reviews: [
       { id: 14, author: "Marco V.", rating: 4, comment: "Good quality wood, birds enjoy it.", date: "Feb 2026" },
     ]
   },
   {
-    id: 10, name: "Universal Pet Nail Clippers", description: "Professional-grade stainless steel nail clippers with safety guard. Works for cats, dogs, birds.",
-    price: 13.99, rating: 4.6, category: "Grooming", petTypes: ["cat", "dog", "bird", "hamster", "turtle"], store: "Pawsome Pet Store", storeId: 3,
-    image: "✂️", inStock: true,
+    id: 10, name: "Universal Pet Nail Clippers",
+    description: "Professional-grade stainless steel nail clippers with safety guard. Works for cats, dogs, birds.",
+    price: 13.99, rating: 4.6, category: "Grooming", petTypes: ["cat", "dog", "bird", "hamster", "turtle"],
+    store: "Pawsome Pet Store", storeId: 3, image: "✂️", inStock: true,
     reviews: [
       { id: 15, author: "Chen L.", rating: 5, comment: "Great clippers, very sharp and easy to use.", date: "Mar 2026" },
     ]
   },
   {
-    id: 11, name: "Hypoallergenic Dog Shampoo", description: "Gentle, soap-free formula for sensitive skin. Oatmeal and aloe vera enriched.",
-    price: 16.99, rating: 4.5, category: "Grooming", petTypes: ["dog"], store: "Pet Zone Jordan", storeId: 1,
-    image: "🧴", inStock: false,
+    id: 11, name: "Hypoallergenic Dog Shampoo",
+    description: "Gentle, soap-free formula for sensitive skin. Oatmeal and aloe vera enriched.",
+    price: 16.99, rating: 4.5, category: "Grooming", petTypes: ["dog"],
+    store: "Pet Zone Jordan", storeId: 1, image: "🧴", inStock: false,
     reviews: [
       { id: 16, author: "Fatima H.", rating: 5, comment: "No more itchy skin! This is amazing for my labrador.", date: "Feb 2026" },
     ]
   },
   {
-    id: 12, name: "Hamster Hideout House", description: "Cozy wooden hideout for hamsters, gerbils and mice. Natural, safe wood with easy cleaning.",
-    price: 10.99, rating: 4.8, category: "Accessories", petTypes: ["hamster"], store: "Pawsome Pet Store", storeId: 3,
-    image: "🏠", inStock: true,
+    id: 12, name: "Hamster Hideout House",
+    description: "Cozy wooden hideout for hamsters, gerbils and mice. Natural, safe wood with easy cleaning.",
+    price: 10.99, rating: 4.8, category: "Accessories", petTypes: ["hamster"],
+    store: "Pawsome Pet Store", storeId: 3, image: "🏠", inStock: true,
     reviews: [
       { id: 17, author: "Olga N.", rating: 5, comment: "My hamster loves his little house! Excellent craftsmanship.", date: "Mar 2026" },
     ]
@@ -240,22 +267,156 @@ const PRODUCTS: Product[] = [
 ];
 
 const PET_TYPE_OPTIONS = [
-  { id: "all", label: "All Pets", icon: "🐾" },
-  { id: "cat", label: "Cats", icon: "🐱" },
-  { id: "dog", label: "Dogs", icon: "🐶" },
-  { id: "bird", label: "Birds", icon: "🐦" },
+  { id: "all",     label: "All",      icon: "🐾" },
+  { id: "cat",     label: "Cats",     icon: "🐱" },
+  { id: "dog",     label: "Dogs",     icon: "🐶" },
+  { id: "bird",    label: "Birds",    icon: "🐦" },
   { id: "hamster", label: "Hamsters", icon: "🐹" },
-  { id: "turtle", label: "Turtles", icon: "🐢" },
+  { id: "turtle",  label: "Turtles",  icon: "🐢" },
 ];
 
 const CATEGORIES = ["All", "Food", "Toys", "Bedding", "Treats", "Grooming", "Exercise", "Furniture", "Accessories"];
 
-// ─── Main Component ──────────────────────────────────────────────────────────
+// ─── Choose Store Screen ───────────────────────────────────────────────────────
 
-type ShopView = "products" | "cart" | "stores" | "ai-picks";
+function ChooseStoreScreen({ onSelect }: { onSelect: (store: Store) => void }) {
+  const [search, setSearch] = useState("");
 
-export default function Shop() {
-  const [view, setView] = useState<ShopView>("products");
+  const cities = ["All", ...Array.from(new Set(STORES.map(s => s.city)))];
+  const [cityFilter, setCityFilter] = useState("All");
+
+  const filtered = STORES.filter(s => {
+    const matchCity = cityFilter === "All" || s.city === cityFilter;
+    const matchSearch = !search || s.name.toLowerCase().includes(search.toLowerCase()) || s.city.toLowerCase().includes(search.toLowerCase());
+    return matchCity && matchSearch;
+  });
+
+  return (
+    <Layout>
+      <div className="pb-32">
+        {/* Header */}
+        <div className="px-6 pt-12 pb-5 bg-white sticky top-0 z-30 shadow-sm">
+          <h1 className="text-2xl font-display font-black text-foreground mb-1">Choose a Store</h1>
+          <p className="text-sm text-muted-foreground mb-4">Select where you'd like to shop</p>
+
+          {/* Search */}
+          <div className="relative mb-3">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              data-testid="input-store-search"
+              placeholder="Search stores..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="pl-10 h-10 rounded-xl bg-neutral-50 border-transparent text-sm"
+            />
+          </div>
+
+          {/* City pills */}
+          <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
+            {cities.map(city => (
+              <button
+                key={city}
+                data-testid={`filter-city-${city}`}
+                onClick={() => setCityFilter(city)}
+                className={cn(
+                  "flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all border",
+                  cityFilter === city
+                    ? "bg-primary text-white border-primary"
+                    : "bg-white text-muted-foreground border-neutral-200"
+                )}
+              >
+                {city}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Store list */}
+        <div className="px-6 pt-4 space-y-3">
+          {filtered.length === 0 && (
+            <div className="text-center py-20 text-muted-foreground">
+              <StoreIcon className="w-12 h-12 mx-auto mb-3 opacity-20" />
+              <p className="font-bold">No stores found</p>
+            </div>
+          )}
+
+          {filtered.map((store, idx) => {
+            const productCount = PRODUCTS.filter(p => p.storeId === store.id).length;
+            return (
+              <motion.button
+                key={store.id}
+                data-testid={`card-store-${store.id}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.04 }}
+                onClick={() => onSelect(store)}
+                className="w-full text-left bg-white rounded-3xl border border-neutral-100 shadow-sm p-4 hover:border-primary/30 hover:shadow-md active:scale-[0.98] transition-all"
+              >
+                <div className="flex items-center gap-4">
+                  {/* Logo */}
+                  <div className="w-14 h-14 rounded-2xl bg-primary/8 flex items-center justify-center text-3xl flex-shrink-0 border border-primary/10">
+                    {store.logo}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <h3 className="font-bold text-foreground text-base leading-tight">{store.name}</h3>
+                    </div>
+
+                    <div className="flex items-center gap-2 mb-1.5">
+                      {/* Rating */}
+                      <div className="flex items-center gap-0.5">
+                        <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                        <span className="text-xs font-bold text-foreground">{store.rating}</span>
+                      </div>
+                      <span className="text-neutral-300">•</span>
+                      <span className="flex items-center gap-0.5 text-xs text-muted-foreground">
+                        <MapPin className="w-3 h-3" />{store.city}
+                      </span>
+                      {productCount > 0 && (
+                        <>
+                          <span className="text-neutral-300">•</span>
+                          <span className="text-xs text-muted-foreground">{productCount} products</span>
+                        </>
+                      )}
+                    </div>
+
+                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{store.description}</p>
+                  </div>
+
+                  <ChevronRight className="w-5 h-5 text-neutral-300 flex-shrink-0" />
+                </div>
+
+                {/* Hours bar */}
+                <div className="mt-3 pt-3 border-t border-neutral-50 flex items-center gap-4 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-3 h-3" />{store.hours}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Phone className="w-3 h-3" />{store.phone}
+                  </span>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+    </Layout>
+  );
+}
+
+// ─── Store Catalog ────────────────────────────────────────────────────────────
+
+type CatalogView = "products" | "ai-picks" | "cart";
+
+function StoreCatalog({
+  store,
+  onChangeStore,
+}: {
+  store: Store;
+  onChangeStore: () => void;
+}) {
+  const [view, setView] = useState<CatalogView>("products");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<Set<number>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
@@ -263,26 +424,28 @@ export default function Shop() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [priceRange, setPriceRange] = useState([0, 100]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [aiRecommendations, setAiRecommendations] = useState<string>("");
+  const [aiRecommendations, setAiRecommendations] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiPetId, setAiPetId] = useState<number | null>(null);
   const { data: pets } = usePets();
   const { toast } = useToast();
 
-  const cartTotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const storeProducts = useMemo(() => PRODUCTS.filter(p => p.storeId === store.id), [store.id]);
+
+  const cartTotal = cart.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
+  const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter(p => {
+    return storeProducts.filter(p => {
       const matchesPetType = selectedPetType === "all" || p.petTypes.includes(selectedPetType);
       const matchesCategory = selectedCategory === "All" || p.category === selectedCategory;
       const matchesPrice = p.price >= priceRange[0] && p.price <= priceRange[1];
-      const matchesSearch = !searchQuery || 
+      const matchesSearch = !searchQuery ||
         p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.description.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesPetType && matchesCategory && matchesPrice && matchesSearch;
     });
-  }, [selectedPetType, selectedCategory, priceRange, searchQuery]);
+  }, [storeProducts, selectedPetType, selectedCategory, priceRange, searchQuery]);
 
   const addToCart = (product: Product) => {
     setCart(prev => {
@@ -293,9 +456,7 @@ export default function Shop() {
     toast({ title: "Added to cart!", description: product.name });
   };
 
-  const removeFromCart = (productId: number) => {
-    setCart(prev => prev.filter(i => i.product.id !== productId));
-  };
+  const removeFromCart = (productId: number) => setCart(prev => prev.filter(i => i.product.id !== productId));
 
   const updateCartQty = (productId: number, delta: number) => {
     setCart(prev => prev.map(i => {
@@ -308,7 +469,7 @@ export default function Shop() {
   const toggleWishlist = (productId: number) => {
     setWishlist(prev => {
       const next = new Set(prev);
-      if (next.has(productId)) { next.delete(productId); } else { next.add(productId); }
+      if (next.has(productId)) next.delete(productId); else next.add(productId);
       return next;
     });
   };
@@ -318,7 +479,6 @@ export default function Shop() {
     if (!pet) return;
     setAiLoading(true);
     setAiPetId(petId);
-    setView("ai-picks");
     try {
       const res = await fetch("/api/ai/chat", {
         method: "POST",
@@ -339,20 +499,51 @@ export default function Shop() {
   };
 
   if (selectedProduct) {
-    return <ProductDetail product={selectedProduct} onBack={() => setSelectedProduct(null)} onAddToCart={addToCart} wishlist={wishlist} onToggleWishlist={toggleWishlist} />;
+    return (
+      <ProductDetail
+        product={selectedProduct}
+        store={store}
+        onBack={() => setSelectedProduct(null)}
+        onAddToCart={addToCart}
+        wishlist={wishlist}
+        onToggleWishlist={toggleWishlist}
+      />
+    );
   }
 
   return (
     <Layout>
       <div className="pb-24">
-        {/* Header */}
+        {/* Store header */}
         <div className="px-6 pt-12 pb-4 bg-white sticky top-0 z-30 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-display font-black text-foreground">Pet Shop</h1>
+          {/* Store identity row */}
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center text-2xl flex-shrink-0 border border-primary/10">
+              {store.logo}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h1 className="text-lg font-display font-black text-foreground leading-tight truncate">{store.name}</h1>
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                <span className="font-bold text-foreground">{store.rating}</span>
+                <span>•</span>
+                <MapPin className="w-3 h-3" />
+                <span>{store.city}</span>
+              </div>
+            </div>
+            <button
+              data-testid="btn-change-store"
+              onClick={onChangeStore}
+              className="flex-shrink-0 text-xs font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-full hover:bg-primary/20 transition-colors"
+            >
+              Change
+            </button>
+
+            {/* Cart button */}
             <button
               data-testid="cart-button"
               onClick={() => setView("cart")}
-              className="relative w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary"
+              className="relative w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0"
             >
               <ShoppingCart className="w-5 h-5" />
               {cartCount > 0 && (
@@ -364,11 +555,11 @@ export default function Shop() {
           </div>
 
           {/* Search */}
-          <div className="relative mb-4">
+          <div className="relative mb-3">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               data-testid="input-search"
-              placeholder="Search products..."
+              placeholder={`Search ${store.name}...`}
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               className="pl-10 h-10 rounded-xl bg-neutral-50 border-transparent text-sm"
@@ -376,21 +567,19 @@ export default function Shop() {
           </div>
 
           {/* Sub-nav tabs */}
-          <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
-            {(["products", "ai-picks", "stores"] as ShopView[]).map(v => (
+          <div className="flex gap-2">
+            {(["products", "ai-picks"] as CatalogView[]).map(v => (
               <button
                 key={v}
                 data-testid={`tab-${v}`}
                 onClick={() => setView(v)}
                 className={cn(
-                  "flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all",
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all",
                   view === v ? "bg-primary text-white shadow-md" : "bg-neutral-100 text-muted-foreground"
                 )}
               >
-                {v === "products" && <Package className="w-3 h-3" />}
-                {v === "ai-picks" && <Sparkles className="w-3 h-3" />}
-                {v === "stores" && <MapPin className="w-3 h-3" />}
-                {v === "products" ? "Products" : v === "ai-picks" ? "AI Picks" : "Stores"}
+                {v === "products" ? <Package className="w-3 h-3" /> : <Sparkles className="w-3 h-3" />}
+                {v === "products" ? "Products" : "AI Picks"}
               </button>
             ))}
           </div>
@@ -402,6 +591,7 @@ export default function Shop() {
             <motion.div key="products" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <ProductsView
                 products={filteredProducts}
+                allProducts={storeProducts}
                 selectedPetType={selectedPetType}
                 setSelectedPetType={setSelectedPetType}
                 selectedCategory={selectedCategory}
@@ -424,16 +614,10 @@ export default function Shop() {
                 loading={aiLoading}
                 selectedPetId={aiPetId}
                 onSelectPet={getAiRecommendations}
-                products={PRODUCTS}
+                products={storeProducts}
                 onAddToCart={addToCart}
                 onSelectProduct={setSelectedProduct}
               />
-            </motion.div>
-          )}
-
-          {view === "stores" && (
-            <motion.div key="stores" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <StoresView stores={STORES} />
             </motion.div>
           )}
 
@@ -454,15 +638,32 @@ export default function Shop() {
   );
 }
 
+// ─── Main Shop Entry ──────────────────────────────────────────────────────────
+
+export default function Shop() {
+  const [selectedStore, setSelectedStore] = useState<Store | null>(null);
+
+  if (!selectedStore) {
+    return <ChooseStoreScreen onSelect={setSelectedStore} />;
+  }
+
+  return (
+    <StoreCatalog
+      store={selectedStore}
+      onChangeStore={() => setSelectedStore(null)}
+    />
+  );
+}
+
 // ─── Products View ────────────────────────────────────────────────────────────
 
 function ProductsView({
-  products, selectedPetType, setSelectedPetType, selectedCategory, setSelectedCategory,
+  products, allProducts, selectedPetType, setSelectedPetType, selectedCategory, setSelectedCategory,
   priceRange, setPriceRange, wishlist, onToggleWishlist, onAddToCart, onSelectProduct
 }: any) {
   return (
     <div className="px-6 pt-4">
-      {/* Pet type filter pills */}
+      {/* Pet type pills */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-2 px-2 pb-3 mb-2">
         {PET_TYPE_OPTIONS.map(opt => (
           <button
@@ -476,13 +677,12 @@ function ProductsView({
                 : "bg-white text-muted-foreground border-neutral-200 hover:border-neutral-300"
             )}
           >
-            <span>{opt.icon}</span>
-            {opt.label}
+            <span>{opt.icon}</span>{opt.label}
           </button>
         ))}
       </div>
 
-      {/* Category filter + price filter */}
+      {/* Category + price filter */}
       <div className="flex gap-2 mb-4">
         <div className="flex-1">
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -513,12 +713,7 @@ function ProductsView({
                 <span>${priceRange[0]}</span>
                 <span>${priceRange[1]}</span>
               </div>
-              <Slider
-                min={0} max={100} step={5}
-                value={priceRange}
-                onValueChange={setPriceRange}
-                className="mb-8"
-              />
+              <Slider min={0} max={100} step={5} value={priceRange} onValueChange={setPriceRange} className="mb-8" />
               <p className="text-center text-sm text-muted-foreground">
                 Showing products ${priceRange[0]} – ${priceRange[1]}
               </p>
@@ -527,13 +722,17 @@ function ProductsView({
         </Sheet>
       </div>
 
-      {/* Results count */}
       <p className="text-xs font-bold text-muted-foreground mb-4">
-        {products.length} {products.length === 1 ? "product" : "products"} found
+        {products.length} of {allProducts.length} {allProducts.length === 1 ? "product" : "products"}
       </p>
 
-      {/* Product grid */}
-      {products.length === 0 ? (
+      {allProducts.length === 0 ? (
+        <div className="text-center py-20 text-muted-foreground">
+          <Package className="w-14 h-14 mx-auto mb-4 opacity-20" />
+          <p className="font-bold text-foreground">Coming soon</p>
+          <p className="text-sm mt-1">This store's catalog is being set up</p>
+        </div>
+      ) : products.length === 0 ? (
         <div className="text-center py-20 text-muted-foreground">
           <Package className="w-12 h-12 mx-auto mb-3 opacity-30" />
           <p className="font-bold">No products found</p>
@@ -558,6 +757,8 @@ function ProductsView({
   );
 }
 
+// ─── Product Card ─────────────────────────────────────────────────────────────
+
 function ProductCard({ product, index, inWishlist, onToggleWishlist, onAddToCart, onSelect }: {
   product: Product; index: number; inWishlist: boolean;
   onToggleWishlist: () => void; onAddToCart: () => void; onSelect: () => void;
@@ -580,7 +781,7 @@ function ProductCard({ product, index, inWishlist, onToggleWishlist, onAddToCart
           </span>
         )}
         {!product.inStock && (
-          <span className="absolute top-2 right-2 bg-neutral-800 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">
+          <span className="absolute bottom-2 left-2 bg-neutral-800 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">
             Out of Stock
           </span>
         )}
@@ -620,17 +821,15 @@ function ProductCard({ product, index, inWishlist, onToggleWishlist, onAddToCart
 
 // ─── Product Detail ────────────────────────────────────────────────────────────
 
-function ProductDetail({ product, onBack, onAddToCart, wishlist, onToggleWishlist }: {
-  product: Product; onBack: () => void; onAddToCart: (p: Product) => void;
-  wishlist: Set<number>; onToggleWishlist: (id: number) => void;
+function ProductDetail({ product, store, onBack, onAddToCart, wishlist, onToggleWishlist }: {
+  product: Product; store: Store; onBack: () => void;
+  onAddToCart: (p: Product) => void; wishlist: Set<number>; onToggleWishlist: (id: number) => void;
 }) {
   const [activeTab, setActiveTab] = useState<"details" | "reviews">("details");
-  const store = STORES.find(s => s.id === product.storeId);
 
   return (
     <Layout showNav={false}>
       <div className="pb-32">
-        {/* Back button + wishlist */}
         <div className="flex items-center justify-between px-6 pt-12 pb-4 bg-white sticky top-0 z-30">
           <button onClick={onBack} className="flex items-center gap-2 text-sm font-bold text-foreground">
             <ArrowLeft className="w-5 h-5" />
@@ -645,7 +844,6 @@ function ProductDetail({ product, onBack, onAddToCart, wishlist, onToggleWishlis
           </button>
         </div>
 
-        {/* Product hero */}
         <div className="h-52 bg-gradient-to-br from-primary/5 to-secondary/10 flex items-center justify-center text-8xl mb-6">
           {product.image}
         </div>
@@ -654,7 +852,7 @@ function ProductDetail({ product, onBack, onAddToCart, wishlist, onToggleWishlis
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 pr-4">
               <h1 className="text-2xl font-display font-black text-foreground leading-tight">{product.name}</h1>
-              <p className="text-sm text-muted-foreground mt-1">from {product.store}</p>
+              <p className="text-sm text-muted-foreground mt-1">from {store.name}</p>
             </div>
             <div className="text-right">
               <p className="text-2xl font-black text-primary">${product.price}</p>
@@ -672,7 +870,6 @@ function ProductDetail({ product, onBack, onAddToCart, wishlist, onToggleWishlis
             <span className="text-sm text-muted-foreground">• {product.reviews.length} reviews</span>
           </div>
 
-          {/* Tabs */}
           <div className="flex gap-4 border-b border-neutral-100 mb-4">
             {(["details", "reviews"] as const).map(tab => (
               <button
@@ -698,16 +895,14 @@ function ProductDetail({ product, onBack, onAddToCart, wishlist, onToggleWishlis
                 ))}
                 <Badge variant="outline" className="text-xs">{product.category}</Badge>
               </div>
-              {store && (
-                <div className="bg-neutral-50 rounded-2xl p-4 flex items-start gap-3">
-                  <Store className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <div>
-                    <p className="font-bold text-sm">{store.name}</p>
-                    <p className="text-xs text-muted-foreground">{store.address} • {store.distance}</p>
-                    <p className="text-xs text-muted-foreground">{store.hours}</p>
-                  </div>
+              <div className="bg-neutral-50 rounded-2xl p-4 flex items-start gap-3">
+                <div className="text-xl">{store.logo}</div>
+                <div>
+                  <p className="font-bold text-sm">{store.name}</p>
+                  <p className="text-xs text-muted-foreground">{store.address}</p>
+                  <p className="text-xs text-muted-foreground">{store.hours}</p>
                 </div>
-              )}
+              </div>
             </div>
           ) : (
             <div className="space-y-4">
@@ -730,7 +925,6 @@ function ProductDetail({ product, onBack, onAddToCart, wishlist, onToggleWishlis
         </div>
       </div>
 
-      {/* Add to Cart */}
       <div className="fixed bottom-0 left-0 right-0 flex justify-center pointer-events-none">
         <div className="w-full max-w-md p-6 bg-white/95 backdrop-blur-md border-t border-border/40 pointer-events-auto">
           <Button
@@ -768,7 +962,7 @@ function AiPicksView({ pets, recommendations, loading, selectedPetId, onSelectPe
           <h2 className="font-display font-black text-foreground">AI Product Picks</h2>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
-          Get personalized product recommendations based on your pet's profile.
+          Get personalized recommendations from this store based on your pet's profile.
         </p>
 
         {pets.length === 0 ? (
@@ -841,124 +1035,6 @@ function AiPicksView({ pets, recommendations, loading, selectedPetId, onSelectPe
   );
 }
 
-// ─── Stores View ──────────────────────────────────────────────────────────────
-
-const CITIES = ["All", "Amman", "Irbid", "Zarqa", "Aqaba", "Salt"];
-
-function StoresView({ stores }: { stores: Store[] }) {
-  const [selectedStore, setSelectedStore] = useState<Store | null>(null);
-  const [selectedCity, setSelectedCity] = useState("All");
-
-  const filtered = selectedCity === "All" ? stores : stores.filter(s => s.city === selectedCity);
-
-  return (
-    <div className="px-6 pt-4 pb-8">
-      {/* Map — covers all of Jordan */}
-      <div className="rounded-3xl overflow-hidden border border-neutral-100 shadow-md mb-5 h-48">
-        <iframe
-          title="Pet Stores in Jordan"
-          width="100%"
-          height="100%"
-          frameBorder="0"
-          scrolling="no"
-          src="https://www.openstreetmap.org/export/embed.html?bbox=34.9%2C29.2%2C39.3%2C33.4&layer=mapnik"
-          className="w-full h-full"
-        />
-      </div>
-
-      {/* City filter pills */}
-      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-3 mb-2">
-        {CITIES.map(city => (
-          <button
-            key={city}
-            data-testid={`filter-city-${city}`}
-            onClick={() => { setSelectedCity(city); setSelectedStore(null); }}
-            className={cn(
-              "flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all border",
-              selectedCity === city
-                ? "bg-primary text-white border-primary shadow-md"
-                : "bg-white text-muted-foreground border-neutral-200 hover:border-neutral-300"
-            )}
-          >
-            {city}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-display font-bold text-foreground">
-          Pet Shops in Jordan
-        </h2>
-        <span className="text-xs font-bold text-muted-foreground">{filtered.length} stores</span>
-      </div>
-
-      <div className="space-y-3">
-        {filtered.map((store, idx) => (
-          <motion.div
-            key={store.id}
-            data-testid={`card-store-${store.id}`}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.04 }}
-            onClick={() => setSelectedStore(selectedStore?.id === store.id ? null : store)}
-            className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 cursor-pointer hover:border-primary/20 transition-all"
-          >
-            <div className="flex items-start justify-between">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary flex-shrink-0">
-                  <Store className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <h3 className="font-bold text-sm text-foreground">{store.name}</h3>
-                    <span className="text-[10px] font-bold bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">
-                      {store.city}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{store.address}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{store.hours}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1 flex-shrink-0 mt-0.5">
-                <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
-                <span className="text-xs font-bold">{store.rating}</span>
-              </div>
-            </div>
-
-            <AnimatePresence>
-              {selectedStore?.id === store.id && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  className="overflow-hidden"
-                >
-                  <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center justify-between">
-                    <span className="text-xs font-bold text-muted-foreground">{store.phone}</span>
-                    <Button
-                      size="sm"
-                      className="h-8 rounded-full text-xs font-bold"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        window.open(
-                          `https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}&destination_place_name=${encodeURIComponent(store.name)}`,
-                          "_blank"
-                        );
-                      }}
-                    >
-                      Get Directions
-                    </Button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 // ─── Cart View ────────────────────────────────────────────────────────────────
 
 function CartView({ cart, total, onBack, onRemove, onUpdateQty }: {
@@ -966,10 +1042,6 @@ function CartView({ cart, total, onBack, onRemove, onUpdateQty }: {
   onRemove: (id: number) => void; onUpdateQty: (id: number, delta: number) => void;
 }) {
   const { toast } = useToast();
-
-  const handleCheckout = () => {
-    toast({ title: "Order placed!", description: "Thank you for your purchase! 🎉" });
-  };
 
   return (
     <div className="px-6 pt-4 pb-32">
@@ -1029,7 +1101,6 @@ function CartView({ cart, total, onBack, onRemove, onUpdateQty }: {
             </motion.div>
           ))}
 
-          {/* Order summary */}
           <div className="bg-neutral-50 rounded-2xl p-4 mt-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Subtotal</span>
@@ -1052,7 +1123,7 @@ function CartView({ cart, total, onBack, onRemove, onUpdateQty }: {
           <div className="w-full max-w-md p-6 bg-white/95 backdrop-blur-md border-t border-border/40 pointer-events-auto">
             <Button
               data-testid="button-checkout"
-              onClick={handleCheckout}
+              onClick={() => toast({ title: "Order placed!", description: "Thank you for your purchase! 🎉" })}
               className="w-full h-14 rounded-xl font-bold text-base shadow-lg shadow-primary/20"
             >
               <ShoppingCart className="w-5 h-5 mr-2" />
